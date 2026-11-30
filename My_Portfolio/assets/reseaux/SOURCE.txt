@@ -1,8 +1,0 @@
-Pictogrammes repris de Simple Icons (https://simpleicons.org), version 13.21.0.
-Les tracés sont publiés en CC0 1.0 ; les marques et logos restent la propriété
-de leurs détenteurs respectifs et ne sont utilisés ici que pour mener vers tes
-comptes.
-
-Un réseau manquant ? Dépose un SVG d'une seule couleur dans ce dossier et
-cite-le dans content/contenu.js (identite.reseaux, champ `logo`). Le fichier
-sert de masque : sa couleur vient de `couleur`, pas du fichier.
