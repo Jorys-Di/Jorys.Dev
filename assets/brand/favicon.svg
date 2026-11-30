@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 -17 96 96">
+  <!-- L'icône de l'onglet : le symbole de Jorys.Dev seul, sans fond ni cadre.
+       Traits plus épais que le logo, pour qu'il se lise à 16 pixels. -->
+  <defs>
+    <linearGradient id="j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d77a8b"/><stop offset="1" stop-color="#9c3245"/></linearGradient>
+    <linearGradient id="g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#9c3245"/><stop offset="1" stop-color="#d77a8b"/></linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c3245"/><stop offset="1" stop-color="#d77a8b"/></linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+    <path d="M30 21 L8 33 L30 45" stroke="url(#g)"/>
+    <path d="M57 6 L50.5 44 C49.3 51 44 55 38 53" stroke="url(#j)"/>
+    <path d="M70 21 L92 33 L70 45" stroke="url(#d)"/>
+  </g>
+</svg>

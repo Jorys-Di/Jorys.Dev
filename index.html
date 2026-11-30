@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jorys.Dev — développeur front-end créatif</title>
+<meta name="description" data-t-content="description" content="Portfolio de Jorys Agboton, développeur front-end créatif : sites vitrines, portfolios et interactions.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1a191b">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Jorys.Dev — développeur front-end créatif">
+<meta property="og:description" data-t-content="og-description" content="Sites vitrines, portfolios et interactions.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- l'icône de l'onglet : le symbole seul. En SVG pour les navigateurs qui le
+     lisent, en PNG pour Safari et les autres (favicon.ico, à la racine, pour les
+     plus anciens). Safari garde ses icônes très longtemps : à chaque nouveau
+     dessin, monter le ?v= pour qu'il aille chercher le nouveau. -->
+<link rel="icon" href="assets/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/brand/favicon-16.png?v=2" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=2">
+<!-- Clash Display vient de chez son éditeur, Fontshare : sa licence permet de
+     l'employer sur un site, pas d'en publier le fichier dans un dépôt. -->
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@1&amp;display=swap">
+<link rel="preload" href="assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/styles.css?v=267">
+</head>
+<body class="charge">
+
+<!-- Les dégradés du logo, partagés par l'intro et l'en-tête : ils vivent ici,
+     hors de l'intro, qui disparaît une fois la page prête. -->
+<svg class="logo-degrades" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="logo-degrade-j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d77a8b"/><stop offset="1" stop-color="#9c3245"/></linearGradient>
+  <linearGradient id="logo-degrade-gauche" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#9c3245"/><stop offset="1" stop-color="#d77a8b"/></linearGradient>
+  <linearGradient id="logo-degrade-droite" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c3245"/><stop offset="1" stop-color="#d77a8b"/></linearGradient>
+</defs></svg>
+
+<!-- ===================== INTRO ===================== -->
+<!-- Le symbole seul, au centre, qui se charge : sa silhouette pâle se remplit
+     du dégradé à mesure que la page charge (js/app.js, `ouverture`). Puis la
+     coupe : les chevrons s'écartent, la barre du J s'allonge en un trait qui
+     fend l'écran, et l'écran noir s'ouvre en deux le long de ce trait. -->
+<div class="demarrage" id="demarrage" role="status" aria-live="polite" aria-label="Chargement">
+  <div class="demarrage-volet demarrage-volet-gauche" aria-hidden="true"></div>
+  <div class="demarrage-volet demarrage-volet-droite" aria-hidden="true"></div>
+  <i class="demarrage-coupe" aria-hidden="true"></i>
+  <svg class="logo demarrage-logo" id="demarrage-logo" viewBox="0 0 100 64" aria-hidden="true"><g class="logo-piste"><path d="M30 21 L8 33 L30 45"/><path d="M57 6 L50.5 44 C49.3 51 44 55 38 53"/><path d="M70 21 L92 33 L70 45"/></g><path class="logo-gauche" pathLength="1" d="M30 21 L8 33 L30 45"/><path class="logo-j" pathLength="1" d="M57 6 L50.5 44 C49.3 51 44 55 38 53"/><path class="logo-droite" pathLength="1" d="M70 21 L92 33 L70 45"/></svg>
+</div>
+
+<!-- la pièce, rendue en WebGL, fixée derrière la page -->
+<canvas id="piece" aria-hidden="true"></canvas>
+
+<header class="entete">
+  <div class="entete-gauche">
+    <!-- Le logo : « </> », dont la barre est devenue un J (assets/brand/). -->
+    <a class="entete-nom" href="#haut"><svg class="logo entete-logo" viewBox="0 0 100 64" aria-hidden="true"><path class="logo-gauche" pathLength="1" d="M30 21 L8 33 L30 45"/><path class="logo-j" pathLength="1" d="M57 6 L50.5 44 C49.3 51 44 55 38 53"/><path class="logo-droite" pathLength="1" d="M70 21 L92 33 L70 45"/></svg><span id="entete-nom">Jorys.Dev</span></a>
+    <!-- Où l'on se trouve : chaque section amène son propre repère, qui vient
+         s'accrocher juste sous le nom (voir .section-repere). -->
+  </div>
+  <!-- Le bouton du menu : trois traits en grand écran inutile, il ne paraît
+       qu'au format téléphone, où il prend la place de la barre de liens. -->
+  <button class="entete-menu" id="bouton-menu" type="button"
+          aria-label="Ouvrir le menu" data-t-aria="menu-ouvrir" aria-expanded="false" aria-controls="entete-actions">
+    <span class="menu-traits" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+  <div class="menu-voile" id="menu-voile" aria-hidden="true"></div>
+  <div class="entete-actions" id="entete-actions">
+    <nav class="entete-nav" aria-label="Sections du site" data-t-aria="nav">
+      <a href="#apropos" data-t="nav-apropos">à propos</a>
+      <a href="#pratique" data-t="nav-pratique">pratique</a>
+      <a href="#travaux" data-t="nav-travaux">travaux</a>
+      <a href="#parcours" data-t="nav-parcours">parcours</a>
+      <a href="#labo" data-t="nav-labo">labo</a>
+      <a href="#outils" data-t="nav-outils">outils</a>
+      <a href="#contact" data-t="nav-contact">contact</a>
+    </nav>
+    <!-- Le réglage de la langue, tout à droite. -->
+    <div class="entete-reglages">
+      <button class="entete-langue" id="bouton-langue" type="button" aria-label="Switch to English">
+        <span data-langue="fr">fr</span><span class="entete-langue-barre" aria-hidden="true">/</span><span data-langue="en">en</span>
+      </button>
+    </div>
+  </div>
+  <!-- Le ruban, au large, une fois l'accueil quitté : trois traits dans le
+       coin ; au survol, la pilule des liens s'ouvre à leur gauche. Les liens
+       y sont amenés par js/app.js (voir `ruban`). -->
+  <div class="ruban" id="ruban">
+    <button class="ruban-bouton verre" id="ruban-bouton" type="button"
+            aria-label="Ouvrir le menu" data-t-aria="menu-ouvrir" aria-expanded="false" aria-controls="ruban-pilule">
+      <span class="menu-traits" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <div class="ruban-pilule verre" id="ruban-pilule"></div>
+  </div>
+</header>
+
+<main id="haut">
+
+  <!-- Le fondu du haut : le texte qui défile s'efface sous l'en-tête. Il vit
+       dans la page et non dans l'en-tête, pour que les repères de section
+       puissent passer devant lui. -->
+  <div class="voile-haut" aria-hidden="true"></div>
+
+  <!-- Le sol : la page opaque qui monte par-dessus le boîtier à partir des
+       travaux. Sa place est calculée dans app.js. -->
+  <div class="plan-sol" id="plan-sol" aria-hidden="true"></div>
+
+  <!-- La couleur de la page : elle y fond quand la section qui la demande
+       (`data-fond`) tient le milieu de l'écran. -->
+  <div class="fond-page" aria-hidden="true"></div>
+
+  <!-- ===================== ACCUEIL ===================== -->
+  <!-- L'accueil est plus haut qu'un écran : la vue reste collée pendant qu'on
+       scrolle, et c'est ce trajet-là qui fait voyager le boîtier jusqu'à sa
+       place. La section suivante n'arrive qu'une fois le voyage terminé. -->
+  <section class="accueil">
+   <div class="accueil-vue">
+    <!-- Les deux blocs qui encadrent le boîtier, à mi-hauteur : le nom à
+         gauche, le métier à droite. -->
+    <div class="accueil-bande">
+      <p class="accueil-nom">
+        <span class="accueil-salut" id="accueil-salut"></span>
+        <strong id="accueil-prenom"></strong>
+      </p>
+      <h1 class="accueil-titre" id="accueil-titre"></h1>
+    </div>
+    <!-- Les réseaux, en bas à droite, d'après moncy.dev : ils s'effacent avec
+         l'accueil. Remplis par js/reseaux.js, depuis content/contenu.js. -->
+    <nav class="reseaux" id="reseaux" aria-label="Mes réseaux" data-t-aria="reseaux" data-curseur-bloc hidden></nav>
+   </div>
+  </section>
+
+  <!-- ===================== À PROPOS ===================== -->
+  <!-- Comme l'accueil : la section est plus haute qu'un écran et sa vue reste
+       collée. La photo, en portrait, se tient à gauche du texte ; au survol,
+       elle glisse à peine dans son cadre (js/app.js, `photoVivante`). -->
+  <section class="section section-apropos" id="apropos">
+   <div class="apropos-vue">
+    <div class="apropos-corps">
+      <div class="apropos-visuel" id="apropos-visuel"><img class="apropos-photo" id="apropos-photo" alt="" decoding="async"></div>
+      <div class="apropos-mots">
+        <h2 class="section-titre" data-t="section-apropos">à propos</h2>
+        <p class="apropos-phrase" id="apropos-phrase"></p>
+        <div class="apropos-texte" id="apropos-texte"></div>
+        <dl class="apropos-reperes" id="apropos-reperes"></dl>
+        <p class="apropos-note" id="apropos-note"></p>
+      </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- ===================== BANDEAU ===================== -->
+  <!-- Deux lignes de texte géant qui glissent en sens contraires au fil du
+       défilement. Décor pur : les mots sont déjà dits ailleurs, il reste muet
+       pour les lecteurs d'écran. -->
+  <div class="bandeau" id="bandeau" aria-hidden="true"></div>
+
+  <!-- ===================== PRATIQUE ===================== -->
+  <!-- Les titres des sections sont cachés à l'écran (`titre-cache`) : le
+       repère numéroté, en haut, les porte déjà. Ils restent pour les lecteurs
+       d'écran, et c'est d'eux que les repères tirent leur nom. -->
+  <section class="section" id="pratique" data-fond="clair">
+    <h2 class="section-titre titre-cache" data-t="section-pratique">ce que je fais</h2>
+    <!-- La scène est plus haute que l'écran : le panneau reste collé pendant
+         que le défilement fait passer les cartes, puis la page repart. À
+         gauche le titre et le texte du métier dont la carte est dessus ; à
+         droite la pile. Rempli par js/app.js, animé par js/pratique.js. -->
+    <div class="pratique-scene" id="pratique-scene">
+      <div class="pratique-collee">
+        <div class="pratique">
+          <div class="pratique-mots">
+            <p class="pratique-entete" id="pratique-entete" aria-hidden="true"></p>
+            <div class="pratique-pile-textes" id="pratique-textes"></div>
+          </div>
+          <div class="pratique-pile">
+            <div class="pratique-cartes" id="pratique-cartes" role="group"
+                 aria-roledescription="pile de cartes" aria-label="Mes métiers" data-t-aria="metiers"></div>
+            <div class="pratique-fleches">
+              <button class="pratique-fleche" id="pratique-avant" type="button" aria-label="Métier précédent" data-t-aria="metier-avant">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>
+              </button>
+              <span class="pratique-compte" id="pratique-compte" aria-live="polite"></span>
+              <button class="pratique-fleche" id="pratique-apres" type="button" aria-label="Métier suivant" data-t-aria="metier-apres">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TRAVAUX ===================== -->
+  <section class="section section-travaux" id="travaux">
+    <h2 class="section-titre titre-cache" data-t="section-travaux">travaux</h2>
+
+    <!-- La scène est plus haute que l'écran : le panneau reste collé pendant
+         que les pièces passent à l'horizontale, puis la page repart. -->
+    <div class="travaux-scene" id="travaux-scene" data-pleine-page>
+      <div class="travaux-collee">
+        <div class="travaux" id="travaux-grille"></div>
+        <div class="travaux-avance" aria-hidden="true">
+          <div class="travaux-jauge" id="travaux-jauge"><i></i></div>
+          <span class="travaux-compte"><i id="travaux-numero">01</i>/<i id="travaux-total">00</i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PARCOURS ===================== -->
+  <!-- Une ligne au milieu, qui se trace au défilement, un point lumineux à sa
+       pointe ; à gauche le poste et l'année, à droite ce qui s'y est fait. -->
+  <section class="section section-parcours" id="parcours">
+    <h2 class="section-titre titre-cache" data-t="section-parcours">parcours</h2>
+    <div class="parcours-cadre" id="parcours-cadre">
+      <div class="parcours-ligne" aria-hidden="true"><span class="parcours-point"></span></div>
+      <ol class="parcours" id="parcours-liste"></ol>
+    </div>
+  </section>
+
+  <!-- ===================== LE LABO ===================== -->
+  <!-- Quatre petites expériences à essayer sur place : la page passe au bordeaux.
+       Rempli et animé par js/labo.js, depuis content/contenu.js. -->
+  <section class="section section-labo" id="labo" data-fond="rouge">
+    <h2 class="section-titre titre-cache" data-t="section-labo">labo</h2>
+    <div class="labo-tete">
+      <p class="labo-titre" id="labo-titre"></p>
+      <p class="labo-texte" id="labo-texte"></p>
+    </div>
+    <div class="labo-grille" id="labo-grille"></div>
+  </section>
+
+  <!-- ===================== OUTILS ===================== -->
+  <!-- La vitrine des outils, d'après « Visual Archive » de prathamfolio.com :
+       un grand titre pâle reste au milieu de l'écran pendant que les cartes
+       des outils montent devant lui, chacune à sa vitesse, floues en entrant
+       et en sortant, nettes au centre. Remplie par js/outils.js. -->
+  <section class="section section-outils" id="outils" data-fond="clair">
+    <h2 class="section-titre titre-cache" data-t="section-outils">outils</h2>
+    <div class="vitrine" id="vitrine" data-pleine-page>
+      <div class="vitrine-titre-cadre" aria-hidden="true">
+        <p class="vitrine-titre" id="vitrine-titre"></p>
+      </div>
+      <ul class="vitrine-cartes" id="vitrine-cartes"></ul>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="section contact" id="contact" data-pleine-page>
+    <div class="contact-corps">
+
+      <div class="contact-mots">
+        <h2 class="contact-titre" id="contact-titre"></h2>
+        <p class="contact-texte" id="contact-texte"></p>
+        <a class="contact-mail" id="contact-mail" href="#contact"></a>
+        <dl class="contact-infos">
+          <div><dt data-t="contact-ou">où</dt><dd id="contact-lieu"></dd></div>
+          <div><dt data-t="contact-ailleurs">ailleurs</dt><dd class="contact-reseaux" id="contact-reseaux"></dd></div>
+        </dl>
+      </div>
+
+      <!-- La gerbe : les logos des réseaux jaillissent de derrière le formulaire.
+           Remplie par js/reseaux.js, depuis content/contenu.js. -->
+      <nav class="contact-gerbe" id="contact-gerbe" aria-label="Mes réseaux" data-t-aria="reseaux"></nav>
+
+      <form class="contact-carte" id="contact-formulaire">
+        <div class="carte-tete">
+          <span data-t="carte-tete">Votre message</span>
+          <span class="fleche-coin" aria-hidden="true">&#8599;</span>
+        </div>
+
+        <div class="carte-champs">
+          <label class="champ">
+            <span class="champ-nom"><span data-t="champ-nom">Votre nom</span> <em>*</em></span>
+            <input type="text" name="nom" placeholder="Nom et prénom" data-t-place="place-nom" autocomplete="name" required>
+          </label>
+          <label class="champ">
+            <span class="champ-nom"><span data-t="champ-email">Votre e-mail</span> <em>*</em></span>
+            <input type="email" name="email" placeholder="vous@exemple.com" data-t-place="place-email" autocomplete="email" required>
+          </label>
+          <label class="champ champ-large">
+            <span class="champ-nom"><span data-t="champ-sujet">Projet</span> <small data-t="champ-optionnel">optionnel</small></span>
+            <input type="text" name="sujet" placeholder="Ex. : un site vitrine" data-t-place="place-sujet">
+          </label>
+          <label class="champ champ-large">
+            <span class="champ-nom"><span data-t="champ-message">Votre message</span> <em>*</em></span>
+            <textarea name="message" rows="4" placeholder="Votre projet, votre question…" data-t-place="place-message" required></textarea>
+          </label>
+        </div>
+
+        <div class="carte-pied">
+          <p class="carte-note" id="carte-note" data-t-html="carte-note">Votre messagerie s’ouvrira<br>avec le message prêt à envoyer.</p>
+          <button type="submit" class="bouton-pilule" id="bouton-envoi">
+            <span data-t="envoi">Préparer mon e-mail</span>
+            <span class="fleche-coin" aria-hidden="true">&#8599;</span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </section>
+
+  <!-- Le pied : ton nom, qui monte par le bas de l'écran en fin de page et dont
+       les lettres fuient le pointeur (js/pied.js). -->
+  <footer class="pied" id="pied">
+    <div class="pied-ligne">
+      <span id="pied-nom"></span>
+      <span data-t="pied">sans cadre ni dépendance</span>
+    </div>
+    <p class="pied-grand" id="pied-grand" aria-hidden="true"></p>
+  </footer>
+
+</main>
+
+<!-- La jauge de retour : une pastille de verre en bas à droite. Son anneau se
+     remplit à mesure qu'on descend ; un appui ramène à l'accueil. Sans
+     JavaScript, c'est un simple lien vers le haut. -->
+<a class="jauge-retour verre" id="jauge-retour" href="#haut" aria-label="Revenir en haut de page" data-t-aria="retour">
+  <svg class="jauge-anneau" viewBox="0 0 48 48" aria-hidden="true">
+    <circle class="jauge-piste" cx="24" cy="24" r="22"/>
+    <circle class="jauge-trace" id="jauge-trace" cx="24" cy="24" r="22" pathLength="100"/>
+  </svg>
+  <svg class="jauge-fleche" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>
+  </svg>
+</a>
+
+<script src="content/contenu.js?v=267"></script>
+<script src="js/langue.js?v=267"></script>
+<!-- la sphère de particules : semée au hasard au lancement, rien à charger -->
+<script src="js/piece.js?v=267"></script>
+<script src="js/vivant.js?v=267"></script>
+<script src="js/outils.js?v=267"></script>
+<script src="js/travaux.js?v=267"></script>
+<script src="js/pratique.js?v=267"></script>
+<script src="js/curseur.js?v=267"></script>
+<script src="js/reseaux.js?v=267"></script>
+<script src="js/labo.js?v=267"></script>
+<script src="js/pied.js?v=267"></script>
+<script src="js/app.js?v=267"></script>
+</body>
+</html>

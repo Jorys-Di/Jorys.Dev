@@ -1,0 +1,2575 @@
+/* =============================================================================
+   Jorys Agboton — feuille de style unique.
+   Repères : le fond est un cyclo de studio (rendu en WebGL), le texte est posé
+   dessus comme sur une planche de tirage. Une seule couleur d'accent, le bleu,
+   réservée aux liens actifs, au focus et aux emplacements encore vides.
+   ============================================================================= */
+
+/* ---- Fontes -------------------------------------------------------------
+   Deux familles, le duo de Moncy (moncy.dev) :
+   - Clash Display (Indian Type Foundry, via Fontshare) pour tout ce qui se lit
+     en grand. Licence ITF FFL : usage libre sur ton propre site, fichier à ne
+     pas modifier ni redécouper, et pas de dépôt public qui le contienne.
+   - Geist (Vercel, licence OFL) pour le texte, et Geist Mono pour les petites
+     étiquettes espacées.
+   Les trois sont variables : un seul fichier couvre toutes les graisses.    */
+/* Clash Display n'est pas ici : elle est chargée depuis Fontshare, dans
+   index.html (sa licence interdit d'en publier le fichier). */
+@font-face {
+  font-family: 'Geist'; font-style: normal;
+  font-weight: 100 900; font-display: swap;
+  src: url('../assets/fonts/geist-variable.woff2') format('woff2');
+}
+/* Deux exceptions, à ta demande : ton nom dans l'en-tête et les repères des
+   sections (« 02 — CE QUE JE FAIS ») restent en Poppins Bold (licence OFL). */
+@font-face {
+  font-family: 'Poppins'; font-style: normal;
+  font-weight: 700; font-display: swap;
+  src: url('../assets/fonts/poppins-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins'; font-style: normal;
+  font-weight: 700; font-display: swap;
+  src: url('../assets/fonts/poppins-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+2C60-2C7F;
+}
+@font-face {
+  font-family: 'Geist Mono'; font-style: normal;
+  font-weight: 100 900; font-display: swap;
+  src: url('../assets/fonts/geist-mono-variable.woff2') format('woff2');
+}
+
+/* ---- Réglages -----------------------------------------------------------
+   Un fond uni et terne : --cyclo-haut, --cyclo-bas et --cyclo-sol portent la même
+   teinte, et le shader les lit aussi. Le bordeaux (--rouge-plein et, plus clair
+   pour se lire sur le sombre, --rouge) et le beige (--beige) viennent par touches
+   et par fondus : voir « La couleur de la page ».                               */
+:root {
+  color-scheme: dark;
+  --rouge:        #b4485a;      /* le bordeaux éclairci, qui se lit sur le sombre */
+  --rouge-plein:  #7b2233;      /* le bordeaux : le fond du labo, le bouton d'envoi */
+  --beige:        #d9d3c7;      /* le blanc fade de « ce que je fais » et des outils */
+  --beige-2:      #5a554f;      /* le texte secondaire sur le beige */
+  --creme:        #f6f1ea;      /* le blanc chaud des cases claires du labo */
+  --noir:         #1a191b;      /* l'encre sur le clair */
+  --encre-inverse: #1a191b;     /* les mots d'un bouton rempli d'encre */
+  --cyclo-haut:   #1a191b;
+  --cyclo-haut-0: rgba(26, 25, 27, 0);
+  --cyclo-bas:    #1a191b;
+  --cyclo-bas-0:  rgba(26, 25, 27, 0);
+  --cyclo-sol:    #1a191b;
+  --encre:        #f7f3ee;
+  --encre-2:      #a89f9b;
+  --trait:        rgba(247, 243, 238, .16);
+  --plaque:       rgba(247, 243, 238, .06);
+  --plaque-image: #121113;
+  /* la carte du formulaire, reprise de 3D Fring : une arête lumineuse, un
+     éclat de coin, rien d'autre — la dalle est transparente */
+  --carte-arete-a: rgba(255, 255, 255, .55);
+  --carte-arete-b: rgba(255, 255, 255, .06);
+  --carte-arete-c: rgba(255, 255, 255, .35);
+  --carte-eclat:   rgba(255, 255, 255, .10);
+  --carte-encre:   #ffffff;
+  --carte-encre-2: #eee6e0;
+  --carte-encre-3: #a79d98;
+  --carte-filet:   rgba(255, 255, 255, .20);
+  --carte-filet-f: #ffffff;
+  --carte-etoile:  #b4485a;
+  --carte-pilule:  rgba(255, 255, 255, .55);
+  --carte-cadre:   rgba(255, 255, 255, .22);
+  --carte-fond:    linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
+  --carte-ombre:   0 30px 80px rgba(0, 0, 0, .45);
+  --vitrine-carte: #272527;
+  --accent:       #a34a58;
+  --accent-encre: #ffffff;
+  --sombre:       1;            /* le shader s'en sert pour doser ses lampes */
+
+  /* ---- La sphère de particules -----------------------------------------
+     Lues par le shader (js/piece.js).
+       --sphere-point  les points de la face avant
+       --sphere-dos    ceux de la face arrière, voilés par la distance
+       --sphere-survol ceux que la souris écarte                          */
+  --sphere-point:   #fff6f0;
+  --sphere-dos:     #b4485a;
+  --sphere-survol:  #dba3ab;
+
+  /* ---- Le mouvement ---------------------------------------------------
+     La courbe de vitesse du site. Elle part vite et finit en glissant — c'est
+     elle qui donne au site son allure, et elle est employée partout. La
+     changer ici les change toutes d'un coup.
+     Pour la dessiner à la main : ouvre tools/courbes.html.                 */
+  --courbe: cubic-bezier(.16, 1, .3, 1);
+
+  --marge: clamp(18px, 5.5vw, 104px);
+  --large: 1560px;
+  --respire: clamp(96px, 16vh, 190px);
+
+  /* L'en-tête et ce qui se règle sur lui. Le repère de section s'accroche
+     juste sous le nom : la marge du haut, la ligne du nom, puis l'écart. Le
+     fondu couvre deux fois et un peu la hauteur de l'en-tête, repère compris. */
+  --entete-pad: clamp(16px, 2.4vw, 30px);
+  --repere-haut: calc(var(--entete-pad) + 1.55 * .9375rem + 7px);
+  --repere-ligne: 20px;   /* la hauteur de ligne du repère */
+  /* la hauteur du fondu du haut — environ 130 px, comme chez Moncy */
+  --voile-haut: calc(var(--repere-haut) + var(--repere-ligne) + 50px);
+
+  /* La jauge de retour, en bas à droite, et la place qu'elle prend : ce qui
+     vit dans le même coin (le compteur des travaux, le pied de page) s'arrête
+     avant elle. */
+  --jauge-taille: 54px;
+  --jauge-bord: clamp(14px, 1.8vw, 28px);
+  --jauge-degage: max(var(--marge), calc(var(--jauge-bord) + var(--jauge-taille) + 22px));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: clamp(1rem, .96rem + .2vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--encre);
+  /* la couleur de la page, sous la sphère : voir « La couleur de la page » */
+  background: var(--teinte-page);
+  -webkit-font-smoothing: antialiased;
+  /* `clip`, jamais `hidden` : `hidden` ferait du body un conteneur de
+     défilement, et les éléments collants (l'accueil) n'y tiendraient plus. */
+  overflow-x: clip;
+}
+
+h1, h2, h3 { font-family: 'Clash Display', 'Geist', sans-serif; margin: 0; font-weight: 500; }
+p { margin: 0; }
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* La couleur de la carte du dessus, dans « ce que je fais » : déclarée pour
+   pouvoir glisser d'une teinte à l'autre. */
+@property --pile-teinte {
+  syntax: '<color>'; inherits: true; initial-value: #7b2233;
+}
+/* Déclarées pour pouvoir fondre quand la page change de couleur. */
+@property --encre   { syntax: '<color>'; inherits: true; initial-value: #f7f3ee; }
+@property --encre-2 { syntax: '<color>'; inherits: true; initial-value: #a89f9b; }
+@property --trait   { syntax: '<color>'; inherits: true; initial-value: rgba(247, 243, 238, .16); }
+@property --teinte-page { syntax: '<color>'; inherits: true; initial-value: #1a191b; }
+@property --fond-page   { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+/* La toile de la pièce : transparente. */
+#piece {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none;
+  z-index: 1; opacity: 0; transition: opacity 1.2s ease;
+}
+#piece.visible { opacity: 1; }
+
+main { position: relative; z-index: 2; }
+
+/* ---- Le sol ----------------------------------------------------------------
+   À partir des travaux, la page devient opaque : elle monte par-dessus le
+   boîtier et l'efface. Son bord haut se fond dans le cyclo pour qu'aucune
+   couture ne se voie. Posé dans `main`, donc au-dessus de la toile, mais en
+   retrait de son propre contenu : le texte des sections reste devant.
+   Sa hauteur est calculée par la page — elle dépend du contenu.            */
+.plan-sol {
+  position: absolute; left: 0; right: 0; z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+              var(--cyclo-bas-0) 0,
+              var(--cyclo-bas) clamp(110px, 20vh, 260px));
+}
+.entete { z-index: 3; }   /* au-dessus du texte qui défile */
+
+/* =============================================================================
+   Le logo : « </> », dont la barre est devenue un J. Deux chevrons larges et
+   plats, le J seul au milieu, le tout dans un dégradé de bordeaux (les dégradés
+   sont en tête de index.html). Le même dessin sert à l'intro et à l'en-tête.
+   ============================================================================= */
+.logo-degrades { position: absolute; width: 0; height: 0; overflow: hidden; }
+.logo { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.logo-gauche { stroke: url(#logo-degrade-gauche); }
+.logo-j      { stroke: url(#logo-degrade-j); }
+.logo-droite { stroke: url(#logo-degrade-droite); }
+
+/* =============================================================================
+   L'intro. Le symbole seul, au centre, se charge : sa silhouette pâle
+   (`.logo-piste`) se remplit du dégradé, trait après trait, au rythme du
+   chargement (js/app.js, `ouverture`, qui pose stroke-dashoffset).
+
+   Puis la coupe (`sortie`) : les chevrons s'écartent et s'effacent, la barre
+   du J s'allonge en un trait bordeaux qui traverse l'écran, à la pente même
+   du J. Et l'écran noir s'ouvre en deux le long de ce trait (`body.pret`) :
+   chaque moitié glisse de son côté et découvre le site.
+
+   --- RÉGLAGES ---
+   width de .demarrage-logo   la taille du symbole
+   --pente, --decal           l'inclinaison de la coupe (celle du J), et son
+                              décalage en haut et en bas : tan(pente) × 50vh
+   .55s (.demarrage-coupe)    le temps que le trait fende l'écran
+                              (EFFACEMENT dans js/app.js)
+   1s (.demarrage-volet)      l'ouverture des deux moitiés (OUVERTURE)        */
+.demarrage {
+  --pente: 9.7deg;
+  --decal: 8.55vh;
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+body.charge .demarrage { pointer-events: auto; }
+/* plus noir que la page : on voit l'écran s'ouvrir sur elle */
+.demarrage-volet {
+  position: absolute; inset: 0;
+  background: #0b0a0c;
+  transition: transform 1s cubic-bezier(.76, 0, .24, 1);
+}
+/* un pixel de recouvrement, qu'aucun fil de page ne passe entre les deux */
+.demarrage-volet-gauche {
+  clip-path: polygon(0 0, calc(50% + var(--decal) + 1px) 0, calc(50% - var(--decal) + 1px) 100%, 0 100%);
+}
+.demarrage-volet-droite {
+  clip-path: polygon(calc(50% + var(--decal)) 0, 100% 0, 100% 100%, calc(50% - var(--decal)) 100%);
+}
+.demarrage-coupe {
+  position: absolute; left: 50%; top: 50%;
+  width: 2px; height: 130vh; margin: -65vh 0 0 -1px;
+  background: linear-gradient(180deg, transparent, var(--rouge) 18%, #f7f3ee 50%, var(--rouge) 82%, transparent);
+  box-shadow: 0 0 18px rgba(180, 72, 90, .7);
+  transform: rotate(var(--pente)) scaleY(0);
+  transition: transform .55s cubic-bezier(.65, 0, .35, 1), opacity .5s ease .25s;
+}
+.demarrage-logo {
+  position: relative;
+  width: clamp(120px, 13vw, 190px); height: auto; overflow: visible;
+}
+.demarrage-logo .logo-piste { fill: none; stroke: rgba(247, 243, 238, .08); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.demarrage-logo > path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.demarrage-logo .logo-piste, .demarrage-logo > path {
+  transition: transform .5s var(--courbe), opacity .4s ease;
+}
+/* la coupe : les chevrons s'écartent, le J se fond dans le trait */
+.demarrage.sortie .demarrage-logo .logo-gauche { transform: translateX(-16px); opacity: 0; }
+.demarrage.sortie .demarrage-logo .logo-droite { transform: translateX(16px); opacity: 0; }
+.demarrage.sortie .demarrage-logo .logo-j,
+.demarrage.sortie .demarrage-logo .logo-piste { opacity: 0; }
+.demarrage.sortie .demarrage-coupe { transform: rotate(var(--pente)) scaleY(1); }
+/* l'ouverture */
+body.pret .demarrage-volet-gauche { transform: translate3d(-100%, 0, 0); }
+body.pret .demarrage-volet-droite { transform: translate3d(100%, 0, 0); }
+body.pret .demarrage-coupe { opacity: 0; }
+/* moins de mouvement, ou changement de langue : la page est là tout de suite */
+.demarrage.sans-sortie { transition: opacity .3s ease, visibility 0s .3s; }
+body.pret .demarrage.sans-sortie { opacity: 0; visibility: hidden; }
+body.pret .demarrage.sans-sortie .demarrage-volet { transition: none; transform: none; }
+body.charge { overflow: hidden; }
+
+/* La barre de défilement du navigateur est masquée : la jauge de retour, en bas
+   à droite, et les liens de l'en-tête disent déjà où l'on est et y mènent.
+   Le défilement, lui, marche comme avant (molette, doigt, clavier). */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+/* =============================================================================
+   En-tête
+   ============================================================================= */
+.entete {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
+  padding: var(--entete-pad) var(--marge);
+  font-size: .9375rem;
+  color: var(--encre);
+}
+/* Une plaque pleine derrière le nom seul, jusqu'à la ligne du repère : un
+   repère de section qui s'en va glisse dessous au lieu de croiser le nom.
+   Elle ne couvre que le nom, pas toute la largeur : ailleurs, la page reste
+   visible sous le fondu. Ses bords s'effacent, elle ne se voit donc pas.
+   Pas sur l'accueil : aucun repère n'y passe. */
+.entete-gauche { position: relative; }
+.entete.hors-accueil .entete-gauche::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: calc(-1 * var(--entete-pad)); bottom: -7px;
+  left: calc(-1 * var(--marge)); right: -40px;
+  background: linear-gradient(90deg, var(--teinte-page) calc(100% - 40px), transparent);
+}
+/* Un fondu de la couleur de la page, vers le vide, dégage l'en-tête du texte
+   qui défile dessous. Il est posé dans la
+   page (`main`), au-dessus de son contenu mais sous les repères de section :
+   dans l'en-tête, il les aurait recouverts. */
+.voile-haut {
+  --teinte: var(--teinte-page);   /* voir « La couleur de la page » */
+  --teinte-0: color-mix(in srgb, var(--teinte) 0%, transparent);
+  position: fixed; top: -1px; left: 0; right: 0; z-index: 3;
+  height: var(--voile-haut);
+  pointer-events: none;
+  /* Un seul ruban, de la même hauteur sur toute la largeur : plein jusque sous
+     le repère de section, pour que la page ne croise ni ses lettres ni celles
+     du nom, puis il s'efface.
+     --- RÉGLAGES --- `--voile-haut`, en haut de la feuille : où le fondu finit. */
+  background: linear-gradient(180deg,
+              var(--teinte) calc(var(--repere-haut) + var(--repere-ligne)), var(--teinte-0));
+}
+/* le nom porte sa propre police : c'est une signature, pas du texte courant */
+.entete-nom {
+  text-decoration: none; white-space: nowrap;
+  font-family: 'Poppins', 'Geist', sans-serif;
+  font-weight: 700; letter-spacing: -.015em;
+  line-height: 1.55;      /* fixée : --repere-haut compte avec elle */
+  /* la place de la pastille du survol, rendue par la marge : le nom ne bouge pas */
+  padding: .35em .85em; margin: -.35em -.85em; border-radius: 999px;
+}
+.entete-gauche { display: grid; gap: 7px; justify-items: start; }
+
+/* Le logo, devant le nom (voir « Le logo »). Sur la page bordeaux du labo,
+   son dégradé se perdrait : il passe au beige.
+   --- RÉGLAGES --- height : sa taille (pas plus haut que la ligne du nom, sur
+   laquelle se calent les repères). */
+.entete-nom { display: inline-flex; align-items: center; gap: .5em; }
+.entete-logo { height: 1.3em; width: auto; flex: none; aspect-ratio: 100 / 64; overflow: visible; }
+html[data-fond="rouge"] .entete-logo path { stroke: var(--beige); }
+
+/* ---- Le repère de section ---------------------------------------------------
+   Chaque section porte son rang et son nom (« 03 — travaux »), posé en tête
+   par js/app.js. Il lui reste attaché : il monte avec elle, s'accroche juste
+   sous le nom de l'en-tête le temps qu'on la traverse, puis repart avec elle
+   quand elle s'en va — et la suivante amène le sien.
+
+   C'est `position: sticky` qui le tient, donc le navigateur lui-même : aucun
+   script au défilement. Il passe devant le fondu du haut (`.voile-haut`) et
+   laisse passer le pointeur vers ce qu'il recouvre.
+
+   C'est lui qui nomme la section à l'écran : son titre n'y paraît plus (voir
+   .titre-cache), sauf celui d'« à propos ».
+
+   --- RÉGLAGES ---
+   top : où il s'accroche — `--repere-haut`, en haut de la feuille.
+   font-family / font-size / font-weight / letter-spacing : son allure.
+   --repere-ligne, en haut de la feuille : sa hauteur de ligne — le fondu du
+           haut la compte.                                                  */
+.section-repere {
+  position: sticky; top: var(--repere-haut); z-index: 4;
+  margin: 0 0 clamp(18px, 2.6vh, 32px);
+  display: flex; align-items: baseline; gap: .55em;
+  font-family: 'Poppins', 'Geist', sans-serif;
+  font-size: .8125rem; font-weight: 700; line-height: var(--repere-ligne);
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--encre-2); white-space: nowrap;
+  pointer-events: none;
+}
+.section-repere-tiret { opacity: .5; }
+.section-repere-rang { font-variant-numeric: tabular-nums; }
+/* Celui d'« à propos » ne prend aucune place : la section est remontée de son
+   apparition, et sa vue doit coller pile à son bord (voir .section-apropos).
+   Il paraît avec le bloc, au rythme de sa découverte. */
+.section-apropos > .section-repere {
+  height: 0; margin: 0;
+  opacity: clamp(0, calc(var(--revele, 1) / .5), 1);
+}
+
+.entete-actions { display: flex; align-items: baseline; gap: clamp(14px, 2vw, 32px); }
+.entete-nav { display: flex; gap: clamp(14px, 2vw, 32px); }
+
+.entete-reglages { display: flex; align-items: center; gap: 8px; }
+
+/* La langue : « fr / en », la langue en cours allumée, l'autre pâle. */
+.entete-langue {
+  font: inherit; color: var(--encre-2);
+  background: none; border: 0; padding: 0;
+  display: inline-flex; align-items: center; gap: .3em;
+  cursor: pointer; text-transform: lowercase;
+}
+.entete-langue span { opacity: .5; transition: opacity .3s ease; }
+.entete-langue .actuelle { opacity: 1; }
+.entete-langue-barre { opacity: .35 !important; }
+.entete-nav a { text-decoration: none; color: var(--encre-2); }
+.entete-nav a.actuel { color: var(--encre); }
+
+/* ---- Le ruban du menu ---------------------------------------------------------
+   Sur l'accueil (`.dans-accueil`), les liens sont ceux du début, en texte,
+   posés dans la vue à la place qu'ils avaient dans l'en-tête : ils partent
+   avec l'accueil. Une fois l'accueil quitté (`.hors-accueil`, d'après
+   simeonamoussou.com), trois traits descendent dans le coin ; au survol, la
+   pilule des liens s'ouvre à leur gauche. js/app.js (`ruban`) déplace les
+   liens d'une place à l'autre.
+
+   Les traits et la pilule sont en verre, la recette du site (classe
+   `verre`, voir « Le verre ») : celle de la jauge de retour, en bas à droite.
+   Seuls les traits ouvrent la pilule : le reste du coin laisse passer le
+   pointeur, et la pilule fermée ne le retient pas.
+
+   --- RÉGLAGES ---
+   .7s / .2s       la descente des traits et son retard (ceux de Siméon)
+   .45s            l'ouverture de la pilule au survol
+   .15s            le temps avant qu'elle se referme quand le pointeur s'en va
+   --ruban-haut    la hauteur des traits depuis le haut de l'écran
+   ------------------------------------------------------------------------- */
+.ruban { display: none; }
+
+@media (min-width: 761px) {
+  /* l'en-tête couvre tout le haut de l'écran : il laisse passer le pointeur
+     vers les liens de l'accueil, dessous, sauf sur ce qu'il porte lui-même */
+  .entete { pointer-events: none; }
+  .entete > * { pointer-events: auto; }
+
+  /* Sur l'accueil : les liens dans une bulle de verre, au centre de la page,
+     et l'éclairage et la langue tout à droite. Le nom, lui, reste à gauche
+     dans l'en-tête. La bulle se tient à la hauteur du nom. */
+  .entete-actions.dans-accueil {
+    position: absolute; top: calc(var(--entete-pad) - 14px);
+    left: var(--marge); right: var(--marge);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; gap: 16px;
+    line-height: 1.55;
+  }
+  .entete-actions.dans-accueil .entete-nav {
+    grid-column: 2; position: relative;
+    gap: 2px; padding: 5px; border-radius: 999px;
+    --verre-flou: 18px; box-shadow: var(--carte-ombre);
+  }
+  .entete-actions.dans-accueil .entete-nav > * { position: relative; z-index: 1; }
+  .entete-actions.dans-accueil .entete-nav a {
+    padding: 9px clamp(10px, 1.25vw, 18px); border-radius: 999px;
+    font-size: clamp(.8125rem, .74rem + .3vw, .9375rem);
+  }
+  .entete-actions.dans-accueil .entete-reglages { grid-column: 3; justify-self: end; }
+  .entete-actions.dans-accueil .entete-langue {
+    height: 40px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--trait); color: var(--encre);
+    font-size: clamp(.8125rem, .74rem + .3vw, .9375rem);
+  }
+  /* effacés avec l'accueil, ils ne se cliquent plus */
+  .accueil.efface .entete-actions.dans-accueil { visibility: hidden; }
+
+  /* Le coin : les trois traits, puis la pilule. */
+  .ruban {
+    --ruban-haut: max(8px, calc(var(--entete-pad) - 12px));
+    position: fixed; top: var(--ruban-haut); right: var(--marge); z-index: 5;
+    display: flex; flex-direction: row-reverse; align-items: center; gap: 10px;
+    font-size: .9375rem;
+    pointer-events: none;   /* seuls les traits, et la pilule ouverte, comptent */
+    transform: translateY(calc(-100% - var(--ruban-haut) - 24px));
+    visibility: hidden;
+    transition: transform .55s var(--courbe), visibility 0s linear .55s;
+  }
+  .entete.hors-accueil .ruban {
+    transform: none; visibility: visible;
+    transition: transform .7s var(--courbe) .2s, visibility 0s linear .2s;
+  }
+
+  .ruban-bouton, .ruban-pilule {
+    position: relative; pointer-events: auto;
+    --verre-flou: 22px;
+    box-shadow: var(--carte-ombre);
+  }
+  .ruban-bouton > *, .ruban-pilule > * { position: relative; z-index: 1; }
+  .ruban-bouton {
+    flex: none; width: 54px; height: 54px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--encre); cursor: pointer; padding: 0;
+    box-shadow: var(--carte-ombre), inset 0 0 0 var(--remplir, 0px) var(--encre);
+    transition: box-shadow .5s var(--courbe), color .5s var(--courbe);
+  }
+
+  .ruban-pilule { border-radius: 999px; padding: 6px; }
+  .ruban-pilule .entete-actions { align-items: center; gap: 4px; }
+  /* fermée, la pilule se tient un peu plus à droite, contre les traits */
+  .ruban-pilule {
+    opacity: 0; visibility: hidden;
+    transform: translateX(18px) scale(.96); transform-origin: 100% 50%;
+    transition: opacity .3s ease .15s, transform .45s var(--courbe) .15s,
+                visibility 0s linear .6s;
+  }
+  .ruban:hover .ruban-pilule,
+  .ruban:has(:focus-visible) .ruban-pilule,
+  .ruban.ouvert .ruban-pilule {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .3s ease, transform .45s var(--courbe), visibility 0s;
+  }
+
+  .ruban-pilule .entete-nav { gap: 4px; }
+  .ruban-pilule .entete-nav a {
+    display: block; padding: 10px 20px; border-radius: 999px;
+    line-height: 1.5; color: var(--encre);
+  }
+  /* la section traversée, encadrée */
+  .ruban-pilule .entete-nav a.actuel {
+    background: color-mix(in srgb, var(--encre) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--encre) 22%, transparent);
+  }
+  .ruban-pilule .entete-reglages { margin-left: 4px; gap: 4px; }
+  .ruban-pilule .entete-langue {
+    height: 44px; padding: 0 16px;
+    border-radius: 999px; color: var(--encre);
+    background-color: color-mix(in srgb, var(--encre) 7%, transparent);
+  }
+}
+
+/* ---- Le menu du format téléphone -------------------------------------------
+   Au large, le bouton et le voile n'existent pas. En dessous du seuil, la barre
+   de liens devient un panneau qui vient de la droite, et les trois traits se
+   nouent en croix. Rien ne disparaît : on y retrouve les six sections et
+   l'éclairage.                                                               */
+.entete-menu, .menu-voile { display: none; }
+.entete-menu {
+  position: relative; z-index: 2;      /* au-dessus du panneau : il sert à le fermer */
+  font: inherit; color: var(--encre); background: none; border: 0;
+  padding: 6px; margin: -6px; cursor: pointer;
+  align-items: center;
+}
+.menu-traits { display: block; position: relative; width: 22px; height: 14px; }
+.menu-traits i {
+  position: absolute; left: 0; right: 0; height: 1.5px;
+  background: currentColor; border-radius: 2px;
+  transition: transform .5s var(--courbe),
+              opacity .22s ease, width .5s var(--courbe);
+}
+.menu-traits i:nth-child(1) { top: 0; }
+.menu-traits i:nth-child(2) { top: 50%; margin-top: -.75px; width: 70%; right: auto; }
+.menu-traits i:nth-child(3) { bottom: 0; }
+body.menu-ouvert .menu-traits i:nth-child(1) { transform: translateY(6.25px) rotate(45deg); }
+body.menu-ouvert .menu-traits i:nth-child(2) { opacity: 0; width: 0; }
+body.menu-ouvert .menu-traits i:nth-child(3) { transform: translateY(-6.25px) rotate(-45deg); }
+
+/* =============================================================================
+   Accueil
+   ============================================================================= */
+/* L'accueil tient dans un écran, et un seul.
+
+   Deux blocs encadrent le boîtier à mi-hauteur : le nom à gauche, le métier à
+   droite. Ils sont volontairement petits — c'est l'objet qui porte l'écran, pas
+   la typographie. La phrase reste en bas, discrète, et tout le reste est libre.
+   ========================================================================== */
+.accueil {
+  /* --voyage : la distance de scroll pendant laquelle la vue reste collée en
+     haut. La sphère et les mots s'y effacent ensemble ; la sphère ne quitte
+     plus l'accueil. */
+  --voyage: 40svh;
+  height: calc(100svh + var(--voyage));
+}
+/* Les mots quittent la scène sur la fin du voyage : `--sortie` monte de 0 à 1
+   et la page la calcule au scroll. Ils s'effacent sur place : un texte qui
+   glisse en suivant le doigt se lit comme un texte qui flotte.
+
+   Le fondu est porté par la vue elle-même, pas par ses enfants : en portrait,
+   `.accueil-bande` passe en `display: contents` pour laisser ses deux blocs
+   se replacer seuls. Un élément en `display: contents` n'a pas de boîte, donc
+   ni opacité ni transformation — les mots restaient en place et se
+   retrouvaient par-dessus « à propos ». */
+.accueil-vue {
+  opacity: calc(1 - var(--sortie, 0));   /* les liens du menu s'effacent avec le reste */
+  position: sticky; top: 0;
+  z-index: 4;          /* au-dessus du voile du haut : les liens du menu y vivent */
+  min-height: 100svh;
+  max-width: var(--large);
+  margin: 0 auto;
+  /* autant en haut qu'en bas : le nom et les métiers tiennent pile au milieu
+     de l'écran, à hauteur du boîtier */
+  padding: clamp(96px, 14vh, 170px) var(--marge);
+  display: grid; grid-template-rows: 1fr;
+}
+.accueil-bande {
+  align-self: center;
+  display: grid; grid-template-columns: auto auto;
+  justify-content: space-between; align-items: center;
+  gap: clamp(20px, 4vw, 70px);
+}
+
+/* ---- Le nom, à gauche ---- */
+.accueil-nom { margin: 0; display: grid; gap: .35em; min-width: 0; }
+.accueil-salut {
+  font-family: 'Geist', sans-serif;
+  font-size: clamp(.8rem, 1.35vw, 1.05rem);
+  font-weight: 500; letter-spacing: .04em;
+  color: var(--encre-2);
+}
+.accueil-nom strong {
+  display: block; font-weight: 500;   /* le nom de Moncy : Clash Display 500 */
+  font-size: clamp(1.7rem, 2.9vw, 3.1rem);
+  line-height: .98; letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* ---- Les métiers, à droite, qui se relaient -------------------------------
+   Le titre de Moncy, mesure pour mesure (ses px rapportés à la taille du mot
+   de devant, 45px chez lui). Deux couches, l'une sous l'autre :
+   - derrière, en haut : le métier qui vient, plus grand (55px), qui s'efface
+     vers le bas ;
+   - devant, en dessous : le métier net, qui remonte d'une demi-ligne sur
+     l'autre et se décale un peu vers la droite.
+   Chez lui, l'effacement est un voile couleur du fond, qui mord aussi sur le
+   haut du mot de devant. Ici le fond est le cyclo, pas un aplat : c'est un
+   masque, posé sur le seul mot de derrière, pour que celui de devant reste
+   entier et lisible.
+   Chaque mot masque ses lettres (`overflow: hidden`) : elles entrent par le
+   bas, sortent par le haut, une à une. `metiers()` dans app.js ne fait que
+   changer `data-etat`.                                                       */
+.accueil-titre {
+  margin: 0; justify-self: end; min-width: 0;
+  display: grid; justify-items: start;
+  font-family: 'Clash Display', 'Geist', sans-serif; font-weight: 600;
+  font-size: clamp(1.7rem, 2.9vw, 3.1rem);
+  line-height: .933;                  /* 42px pour 45px */
+  letter-spacing: .044em;             /* 2px pour 45px */
+  text-transform: uppercase;
+}
+/* La petite ligne au-dessus (« Creative »), du style de « Hello! I'm ». */
+.metiers-avant {
+  grid-row: 1; margin-bottom: .3em;
+  line-height: 1.2; text-transform: none;
+}
+.metiers-couche {
+  grid-column: 1;
+  display: grid; justify-items: start;
+  transition: color .35s ease;
+}
+.metiers-couche.derriere {
+  grid-row: 2; z-index: 1;
+  color: var(--encre-2);
+  font-size: 1.222em;                 /* 55px pour 45px */
+  line-height: .764;                  /* la même ligne de 42px */
+  letter-spacing: .036em;
+  /* Il s'efface vers le bas : à moitié net en haut, éteint aux trois quarts
+     de sa hauteur. --- RÉGLAGES --- .55em (où il a complètement disparu) */
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / .86) 0, transparent .55em);
+          mask-image: linear-gradient(to bottom, rgb(0 0 0 / .86) 0, transparent .55em);
+}
+.metiers-couche.devant {
+  grid-row: 3; z-index: 2;
+  color: var(--encre);
+  margin: -.444em 0 0 .556em;         /* remonte de 20px, décalé de 25px */
+}
+.metier {
+  grid-area: 1 / 1;
+  display: flex; white-space: nowrap;
+  overflow: hidden;             /* le cadre qui cache les lettres hors place */
+  padding-block: .14em; margin-block: -.14em;   /* de l'air pour les accents */
+}
+/* Chaque lettre part avec un dixième de seconde de retard sur la précédente.
+   --- RÉGLAGES --- 1.2s (durée), .1s (décalage), 80px (course)            */
+.metier-lettre {
+  display: inline-block;
+  --bascule: 1.2s cubic-bezier(.65, 0, .35, 1) calc(var(--i, 0) * .1s);
+  transition: transform var(--bascule), opacity var(--bascule);
+}
+.metier[data-etat="attend"] .metier-lettre {
+  transform: translateY(80px); opacity: 0; transition: none;
+}
+.metier[data-etat="parti"] .metier-lettre { transform: translateY(-80px); }
+
+/* =============================================================================
+   Sections
+   ============================================================================= */
+.section {
+  max-width: var(--large);
+  margin: 0 auto;
+  padding: var(--respire) var(--marge) 0;
+}
+.section-titre {
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+
+  letter-spacing: 0;
+  color: var(--encre-2);
+  margin-bottom: clamp(26px, 4vh, 48px);
+}
+/* Un titre caché à l'écran : le repère numéroté le porte déjà. Il reste dans
+   la page pour les lecteurs d'écran, et c'est lui qui donne son nom au
+   repère. Retire la classe pour le faire reparaître en grand. */
+.section-titre.titre-cache {
+  position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Les lettres remontent de sous la ligne, une fois, à l'entrée dans
+   l'écran. Même signature que l'écran de chargement et que les
+   noms d'outils : c'est elle qui tient le site ensemble. */
+.titre-monte { display: flex; overflow: hidden; padding-top: .06em; }
+.titre-monte i {
+  display: inline-block; font-style: normal;
+  transform: translateY(118%);
+}
+.titre-monte.en-place i {
+  transform: none;
+  transition: transform .66s var(--courbe) calc(min(var(--rang), 12) * 26ms);
+}
+
+/* Ce qui se découvre en descendant : le bloc monte et se révèle à son tour.
+   Le rang décale le départ, pour que ça arrive en cascade et non d'un bloc. */
+[data-monte] {
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .75s ease calc(var(--rang, 0) * 85ms),
+              transform .95s var(--courbe) calc(var(--rang, 0) * 85ms);
+}
+[data-monte].en-place { opacity: 1; transform: none; }
+
+/* ---- Le verre ------------------------------------------------------------------
+   Le verre du site, celui de la carte du formulaire : fond pâle, cadre d'un
+   pixel, flou d'arrière-plan, arête lumineuse, éclat en haut à gauche. Une
+   seule recette, posée par la classe `verre` : la jauge de retour, les
+   pastilles des outils, le bouton « GitHub » des travaux et le curseur la
+   partagent. L'élément qui la porte doit être positionné (relative, fixed…) :
+   l'arête et l'éclat s'y accrochent, et son contenu passe devant eux.
+
+   --- RÉGLAGES ---
+   --verre-flou : le flou de ce qui passe derrière (14px ; le curseur, moins).
+   saturate(160%) : la vivacité des couleurs vues à travers.
+   les teintes, en haut de la feuille pour chaque éclairage : --carte-fond,
+           --carte-cadre, --carte-arete-a/b/c, --carte-eclat.               */
+@property --verre-flou { syntax: '<length>'; inherits: false; initial-value: 14px; }
+.verre {
+  border: 1px solid var(--carte-cadre);
+  background: var(--carte-fond);
+  -webkit-backdrop-filter: blur(var(--verre-flou, 14px)) saturate(160%);
+          backdrop-filter: blur(var(--verre-flou, 14px)) saturate(160%);
+}
+/* l'arête, un dégradé découpé au masque */
+.verre::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit;
+  pointer-events: none; padding: 1px;
+  background: linear-gradient(135deg,
+    var(--carte-arete-a) 0%, var(--carte-arete-b) 40%,
+    var(--carte-arete-b) 60%, var(--carte-arete-c) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  transition: filter .45s ease;
+}
+/* l'éclat, en haut à gauche */
+.verre::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(90% 70% at 22% 8%, var(--carte-eclat), transparent 60%);
+}
+.verre:hover::before { filter: brightness(1.45); }
+
+/* ---- À propos -------------------------------------------------------------
+   L'image occupe la gauche, derrière la pièce qui passe devant ; les
+   mots tiennent la droite. L'emplacement de gauche ne peint rien : il réserve
+   la place, et le plan d'images vient s'y caler.                            */
+/* --voyage : la distance de scroll pendant laquelle la section se tient
+   tranquille : l'image et les mots restent en place, puis on passe à la
+   suite. */
+/* --apparition : la distance de scroll pendant laquelle le bloc se découvre.
+   La section est remontée d'autant : sa vue colle ainsi dès le début de la
+   découverte, tenue par le navigateur lui-même. Avant, un script la
+   rattrapait à chaque image ; sur un défilement à inertie il arrivait une
+   image trop tard, et le texte tremblait. L'ancre la ramène à sa place
+   d'avant, et js/app.js la mesure à cette place-là (`avance()`). */
+.section-apropos {
+  position: relative;
+  --voyage: 45svh;
+  --apparition: 100svh;   /* elle commence quand l'accueil finit de s'effacer */
+  margin-top: calc(var(--apparition) * -1);
+  scroll-margin-top: calc(var(--apparition) * -1);
+  max-width: min(1320px, 100%);
+  padding: 0 var(--marge);
+}
+/* Une cale posée sous la vue, et rien d'autre. La course d'un élément collant,
+   c'est la hauteur de son parent moins la sienne : la cale donne donc
+   exactement --voyage de maintien, quelle que soit la hauteur de la vue —
+   même plus haute que l'écran. Posée en min-height sur la section, la course
+   se réduisait d'autant et l'image repartait avant la fin. Et surtout pas en
+   padding : un élément collant est retenu par la boîte de CONTENU de son
+   parent, dont le padding ne fait pas partie — là, la vue ne tenait pas du
+   tout. Elle rend aussi --apparition : la suite de la page ne bouge pas. */
+.section-apropos::after {
+  content: ''; display: block;
+  height: calc(var(--voyage) + var(--apparition));
+}
+.apropos-vue {
+  position: sticky; top: 0;
+  min-height: 100svh;
+  display: grid; align-content: center;
+  padding: clamp(80px, 12vh, 170px) 0 clamp(32px, 5vh, 80px);
+}
+
+/* La photo à gauche, les mots à droite : un seul bloc, centré dans la page.
+   Le titre, le texte et les repères se tiennent ensemble, centrés en hauteur
+   face à la photo.
+   La largeur de la photo est écrite, déduite de sa hauteur (3:4) : laissée
+   au calcul du navigateur, Safari la prenait sur le fichier lui-même (1 125
+   px) et creusait un grand vide entre la photo et le texte.
+   --- RÉGLAGES --- --photo-h : la hauteur de la photo ; 620px : la largeur
+   des mots ; gap : l'écart entre les deux. */
+.apropos-corps {
+  --photo-h: min(68svh, 680px);
+  display: grid; gap: clamp(40px, 4.5vw, 80px);
+  grid-template-columns: calc(var(--photo-h) * .75) minmax(0, 620px);
+  justify-content: center;
+  align-items: stretch;
+}
+/* La photo, en portrait : un cadre arrondi, à la hauteur de l'écran. Pas
+   d'apparition à elle : elle se montre seulement en même temps que la section
+   (--revele), sinon on la verrait par-dessus la fin de l'accueil. Au survol,
+   elle glisse à peine dans son cadre (--px, --py, posés par js/app.js) ; elle
+   est donc un peu plus grande que lui.
+   --- RÉGLAGES --- height : sa taille ; object-position : ce qui reste au
+   centre quand le cadre la recadre (au téléphone). */
+.apropos-visuel {
+  --arrondi: clamp(16px, 1.8vw, 26px);
+  width: 100%; height: var(--photo-h);
+  min-width: 0;
+  border-radius: var(--arrondi);
+  /* le coin net même quand la photo bouge dedans : un découpage, pas un débord caché */
+  clip-path: inset(0 round var(--arrondi));
+  background: var(--plaque-image);
+  opacity: clamp(0, calc(var(--revele, 1) / .3), 1);
+}
+.apropos-photo {
+  display: block; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 60% 55%;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.06);
+}
+
+/* Les mots ne bougent pas : leurs lignes se révèlent sur place, l'une
+   derrière l'autre. Seule l'opacité est décalée, et de peu. */
+.apropos-mots {
+  display: flex; flex-direction: column; justify-content: center;
+}
+.apropos-mots > .section-titre {
+  margin: 0 0 clamp(20px, 3vh, 36px);
+  font-size: clamp(2.2rem, 4.2vw, 4rem); line-height: 1;
+  color: var(--encre);
+}
+.apropos-mots > * {
+  opacity: clamp(0, calc((var(--revele, 1) - var(--retard, 0)) / .7), 1);
+}
+.apropos-mots > :nth-child(2) { --retard: .05; }
+.apropos-mots > :nth-child(3) { --retard: .10; }
+.apropos-mots > :nth-child(4) { --retard: .15; }
+.apropos-mots > :nth-child(5) { --retard: .20; }
+.apropos-phrase {
+  font-family: 'Clash Display', sans-serif; font-weight: 500;
+  font-size: clamp(1.35rem, 2.7vw, 2.3rem);
+  line-height: 1.1; letter-spacing: 0;
+  max-width: 22ch;
+  margin-bottom: clamp(26px, 4vh, 48px);
+}
+.apropos-texte {
+  display: grid; gap: 1em;
+  font-size: clamp(1.0625rem, 1.2vw, 1.25rem); line-height: 1.6;
+}
+/* Le paragraphe qui se resserre (prathamfolio.com) : les mots s'allument
+   presque ensemble — un centième de seconde d'écart sur 2,1 s, comme chez
+   lui — et la dernière ligne, étirée au départ, revient à sa place. Tout suit
+   --revele, l'apparition d'« à propos » ; app.js mesure --dx, l'écart de
+   chaque mot entre sa place étirée et sa place ordinaire.
+   --- RÉGLAGES --- .8 (la part de l'apparition où la ligne se resserre),
+   .94 (la taille du paragraphe au départ) */
+.apropos-mots > .apropos-texte.en-mots {
+  opacity: 1;
+  transform: scale(calc(.94 + .06 * clamp(0, var(--revele, 1) / .6, 1)));
+  transform-origin: 0 50%;
+}
+.apropos-texte .mot {
+  display: inline-block;
+  opacity: clamp(0, calc((var(--revele, 1) * (2.1 + .01 * var(--n, 1)) - .01 * var(--i, 0)) / 2.1), 1);
+  transform: translateX(calc(var(--dx, 0) * (1 - clamp(0, var(--revele, 1) / .8, 1)) * 1px));
+}
+.apropos-reperes {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: clamp(20px, 3vw, 40px);
+  margin: clamp(30px, 5vh, 56px) 0 0; padding-top: 20px;
+  border-top: 1px solid var(--trait);
+  font-size: .9375rem;
+}
+.apropos-reperes dt { color: var(--encre-2); padding-bottom: 6px; }
+.apropos-reperes dd { margin: 0; }
+.apropos-note { margin-top: 22px; }
+
+@media (max-width: 860px) {
+  .apropos-corps { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  /* au téléphone, en haut, sur toute la largeur : recadrée autour de toi */
+  .apropos-corps { --photo-h: 36svh; }
+  .apropos-photo { object-position: 62% 62%; }
+}
+
+/* ---- Le bandeau ------------------------------------------------------------------
+   Deux lignes de texte géant entre « à propos » et « ce que je fais » : la
+   première pleine, la seconde en contour, qui glissent en sens contraires au
+   fil du défilement (js/app.js, `bandeau`). Il prend toute la largeur de
+   l'écran et coupe ce qui en dépasse.
+
+   --- RÉGLAGES ---
+   font-size de .bandeau-ligne : la taille des mots.
+   font-weight : leur graisse, de 200 très fin à 700 très gras.
+   -webkit-text-stroke de .bandeau-contour : l'épaisseur du contour.
+   les mots eux-mêmes : `bandeau`, dans content/contenu.js.                */
+.bandeau {
+  padding: clamp(70px, 14vh, 170px) 0 clamp(10px, 4vh, 50px);
+  overflow: hidden; overflow: clip;
+  display: grid; gap: clamp(2px, .6vw, 10px);
+}
+.bandeau-ligne {
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: clamp(3.4rem, 11.5vw, 11rem);
+  letter-spacing: 0; line-height: .92;
+  white-space: nowrap;
+}
+.bandeau-piste {
+  display: flex; align-items: center; width: max-content;
+  will-change: transform;
+}
+.bandeau-mot { padding: .04em 0 .08em; }
+/* entre deux mots, un point plein à la hauteur des lettres */
+.bandeau-point {
+  flex: none; width: .16em; height: .16em; border-radius: 50%;
+  margin: 0 .42em; background: currentColor;
+}
+.bandeau-plein { color: var(--encre); }
+.bandeau-contour {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--encre-2);
+}
+.bandeau-contour .bandeau-point { background: var(--encre-2); }
+
+/* ---- Ce que je fais -----------------------------------------------------------
+   Deux moitiés. À gauche, le titre à la manière du « What I do » de Moncy —
+   Clash Display, graisse 600, en capitales, un mot penché, le dernier en
+   couleur — et sous lui le texte du métier dont la carte est dessus. À droite,
+   une carte par métier, empilées comme sur l'accueil d'Aquilas : on jette
+   celle du dessus d'un geste, à gauche ou à droite ; elle file, puis revient
+   se ranger derrière la suivante, et la pile tourne sans fin. Deux flèches
+   font la même chose, et le défilement aussi : la page se retient sur la
+   section et chaque pas fait passer une carte. Le texte change au même instant que la carte : celui
+   qui part monte et s'efface, le nouveau monte de dessous (js/pratique.js).
+
+   --- RÉGLAGES ---
+   font-size de .pratique-entete : la taille du titre (celle de Moncy)
+   --pile-teinte   la couleur du dernier mot : celle de la carte du dessus
+   --carte-l       la largeur d'une carte, sur .pratique ; --carte-forme sa
+                   forme (6/5 en grand écran comme Aquilas, 5/6 au téléphone)
+   [data-place]    la pile : 0 dessus, 1 et 2 dessous, inclinées, « parti »
+                   jetée, « arrive » qui revient par la gauche, « loin »
+                   cachée derrière
+   le geste (distance, élan, invitation) : en tête de js/pratique.js.       */
+.pratique-collee {
+  min-height: 100svh;
+  display: flex; align-items: center;
+  padding: var(--voile-haut) 0 clamp(40px, 6vh, 72px);
+  /* Les cartes jetées sortent par les côtés : on les coupe au bord de
+     l'écran, pour qu'elles n'élargissent jamais la page (au téléphone, la
+     page entière glissait de côté). Le panneau déborde donc sur les marges
+     de la section, jusqu'au bord, et les reprend en dedans. */
+  margin-inline: calc(var(--marge) * -1);
+  padding-inline: var(--marge);
+  overflow: clip;
+}
+.pratique {
+  --pile-teinte: #7b2233;
+  transition: --pile-teinte 1s ease;
+  --carte-l: min(100%, 420px);
+  --carte-forme: 5 / 6;
+  width: 100%;
+  display: grid; gap: clamp(48px, 7vh, 80px);
+  align-items: center;
+}
+/* au téléphone, la section prend la hauteur de ce qu'elle porte */
+@media (max-width: 999px) {
+  .pratique-collee { min-height: 0; padding-top: clamp(16px, 4vh, 32px); }
+}
+@media (min-width: 1000px) {
+  .pratique {
+    --carte-l: min(800px, 55vw, calc((100svh - 270px) * 1.2));
+    --carte-forme: 6 / 5;
+    grid-template-columns: minmax(0, 1fr) var(--carte-l);
+    gap: clamp(40px, 5vw, 96px);
+  }
+}
+
+/* La scène : plus haute que l'écran, le panneau y reste collé pendant que le
+   défilement fait passer les cartes (js/pratique.js, --course). Au téléphone,
+   tout se resserre pour tenir dans l'écran ; si ça ne tient pas, le script
+   retire la scène et la section redevient une page ordinaire.
+   --- RÉGLAGES --- PAS, dans js/pratique.js : le défilement par carte.
+   410px : la place laissée au reste au téléphone, autour de la carte.       */
+.pratique-scene.en-scene { height: calc(100svh + var(--course, 0px)); }
+/* la pile répond au défilement : elle penche et se rassemble (js/pratique.js) */
+.pratique-scene.en-scene .pratique-cartes { will-change: transform; }
+.pratique-scene.en-scene .pratique-collee {
+  position: sticky; top: 0; height: 100svh; min-height: 0;
+  padding-bottom: 16px;
+}
+@media (max-width: 999px) {
+  .pratique-scene.en-scene .pratique-collee { padding-top: calc(var(--voile-haut) - 16px); }
+  .pratique-scene.en-scene .pratique {
+    --carte-l: min(100%, 420px, calc((100svh - 410px) / 1.2));
+    gap: 14px;
+  }
+  .pratique-scene.en-scene .pratique-pile-textes { margin-top: 12px; }
+  .pratique-scene.en-scene .pratique-texte-rang { margin-bottom: 6px; }
+  .pratique-scene.en-scene .pratique-pile { gap: 12px; }
+}
+
+/* -- Le titre et le texte -- */
+.pratique-mots { min-width: 0; container-type: inline-size; }
+.pratique-entete {
+  margin: 0;
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: min(calc(4vw + 25px), 19cqi);
+  line-height: .96; letter-spacing: 0; text-transform: uppercase;
+  color: var(--encre);
+}
+.pratique-entete span { display: block; white-space: nowrap; }
+.pratique-entete em { font-style: italic; }
+.pratique-entete strong { font-weight: inherit; color: var(--pile-teinte, var(--rouge)); }
+
+/* Les textes sont empilés au même endroit : seul celui du métier dont la
+   carte est dessus se voit. Celui qui part monte et s'efface ; le nouveau,
+   posé d'abord en dessous (`attend`), monte à sa place — au rythme de la
+   carte. */
+.pratique-pile-textes { display: grid; margin-top: clamp(28px, 5vh, 56px); }
+.pratique-texte {
+  grid-area: 1 / 1; min-width: 0;
+  opacity: 0; transform: translate3d(0, -16px, 0); filter: blur(5px);
+  transition: opacity .4s ease, transform .7s var(--courbe), filter .4s ease;
+  pointer-events: none;
+}
+.pratique-texte[data-etat="attend"] {
+  transform: translate3d(0, 26px, 0); transition: none;
+}
+.pratique-texte.allume {
+  opacity: 1; transform: none; filter: none; pointer-events: auto;
+  transition: opacity .8s ease, transform 1s var(--courbe), filter .7s ease;
+}
+.pratique-texte-rang {
+  display: block; margin-bottom: 14px;
+  font-family: 'Geist Mono', monospace; font-size: .75rem; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--pile-teinte);
+}
+.pratique-texte-corps {
+  margin: 0; max-width: 30em; color: var(--encre);
+  font-size: clamp(1rem, .94rem + .3vw, 1.2rem); line-height: 1.55;
+}
+
+/* -- La pile -- */
+.pratique-pile {
+  display: grid; justify-items: center; gap: clamp(20px, 3vh, 32px);
+  min-width: 0;
+}
+.pratique-cartes {
+  position: relative;
+  width: var(--carte-l); aspect-ratio: var(--carte-forme);
+  /* elle commence un peu plus bas que le haut de sa place : les cartes du
+     dessous dépassent au-dessus */
+  margin-top: 6%;
+  touch-action: pan-y;
+}
+.pratique-carte {
+  position: absolute; inset: 0;
+  border-radius: 28px;
+  /* un aplat plein de la couleur du métier ; --encre vient de js/app.js, sombre
+     ou blanche selon ce qui s'y lit, et tout ce qu'elle porte s'y règle */
+  --encre-2: color-mix(in srgb, var(--encre) 72%, transparent);
+  --trait: color-mix(in srgb, var(--encre) 22%, transparent);
+  --plaque: rgba(0, 0, 0, .1);
+  background: var(--carte-teinte, var(--rouge-plein));
+  box-shadow: 0 22px 56px rgba(26, 25, 27, .26);
+  color: var(--encre);
+  overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+  touch-action: pan-y;
+  transform-origin: 50% 85%;
+  will-change: transform;
+  transition: transform 1s var(--courbe), opacity .6s ease,
+              background-color .35s ease, border-color .35s ease, color .35s ease;
+}
+/* l'ombre qui assombrit les cartes du dessous */
+.pratique-carte::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: #000; opacity: var(--ombre, 0);
+  transition: opacity 1s var(--courbe);
+  pointer-events: none;
+}
+.pratique-carte[data-place="0"] { z-index: 4; --ombre: 0; }
+.pratique-carte[data-place="1"] {
+  z-index: 3; --ombre: calc(.22 * (1 - var(--tire, 0)) * (1 - var(--sombre) * .55));
+  transform: translate3d(0, calc(-4% * (1 - var(--tire, 0))), 0)
+             scale(calc(.95 + .05 * var(--tire, 0))) rotate(calc(-2deg * (1 - var(--tire, 0))));
+}
+.pratique-carte[data-place="2"] {
+  z-index: 2; --ombre: calc(.4 * (1 - var(--sombre) * .55));
+  transform: translate3d(0, -8%, 0) scale(.9) rotate(2.5deg);
+}
+.pratique-carte[data-place="loin"] {
+  z-index: 1; opacity: 0; pointer-events: none;
+  transform: translate3d(0, -8%, 0) scale(.85);
+}
+/* Jetée : elle file du côté du geste (à droite par défaut), au-dessus des
+   autres. Un instant plus tard, le script la range derrière la pile : elle
+   revient alors par l'arrière, sous les cartes qui sont restées. */
+.pratique-carte[data-place="parti"] {
+  z-index: 6; pointer-events: none;
+  transform: translate3d(calc(var(--sens, 1) * 112%), -3%, 0) rotate(calc(var(--sens, 1) * 16deg));
+  transition: transform .62s cubic-bezier(.3, .7, .4, 1);
+}
+/* Elle revient par la gauche (la flèche « précédent ») : posée là d'un
+   coup, au-dessus de tout, avant de glisser à sa place. */
+.pratique-carte[data-place="arrive"] {
+  z-index: 6; transition: none;
+  transform: translate3d(-112%, -3%, 0) rotate(-16deg);
+}
+/* Au survol, comme chez Aquilas : la carte du dessus reste, et les deux du
+   dessous s'ouvrent en éventail, l'une à gauche, l'autre à droite. */
+@media (hover: hover) {
+  .pratique-cartes:hover:not(.tire) .pratique-carte[data-place="0"] {
+    transform: translate3d(0, -1%, 0) scale(.96);
+  }
+  .pratique-cartes:hover:not(.tire) .pratique-carte[data-place="1"] {
+    transform: translate3d(-10%, 2%, 0) scale(.92) rotate(-6deg);
+  }
+  .pratique-cartes:hover:not(.tire) .pratique-carte[data-place="2"] {
+    transform: translate3d(10%, 2%, 0) scale(.92) rotate(6deg);
+  }
+}
+/* Pendant le geste, la carte tenue suit le doigt sans retard ; les autres
+   gardent leur souplesse — l'éventail se referme en glissant, et celle du
+   dessous se redresse en suivant le geste de près. */
+.pratique-cartes.tire .pratique-carte[data-place="0"] { transition: none; }
+.pratique-cartes.tire .pratique-carte[data-place="1"] { transition: transform .22s ease-out, opacity .6s ease; }
+/* relâchée trop tôt, elle revient en rebondissant */
+.pratique-carte.revient { transition: transform .9s cubic-bezier(.34, 1.56, .64, 1); }
+/* l'invitation : la première fois qu'on voit la pile, la carte du dessus
+   esquisse le geste */
+.pratique-carte.invite { animation: pratique-invite 1.6s var(--courbe) both; }
+@keyframes pratique-invite {
+  0%   { transform: none; }
+  22%  { transform: translate3d(-28px, 0, 0) rotate(-2.2deg); }
+  48%  { transform: translate3d(20px, 0, 0) rotate(1.4deg); }
+  70%  { transform: translate3d(-6px, 0, 0) rotate(-.4deg); }
+  100% { transform: none; }
+}
+
+/* le dedans d'une carte */
+.pratique-carte-face {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; gap: 18px;
+  padding: clamp(20px, 2.2vw, 30px);
+}
+.pratique-carte-haut {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-family: 'Geist Mono', monospace; font-size: .6875rem; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--encre-2);
+}
+.pratique-carte-visuel {
+  position: relative; flex: 1; min-height: 0;
+  border-radius: 18px; overflow: hidden;
+  background: var(--plaque);
+}
+.pratique-carte-visuel img, .pratique-carte-visuel video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none;
+}
+/* sans visuel : le rang, géant et en contour, comme le « ? » d'Aquilas */
+.pratique-carte-chiffre {
+  position: absolute; right: -.06em; bottom: -.2em;
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: clamp(8rem, 15vw, 13rem); line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px var(--encre-2);
+  opacity: .45; pointer-events: none;
+}
+.pratique-carte-bas { display: grid; gap: 14px; }
+.pratique-titre {
+  margin: 0;
+  font-family: 'Clash Display', sans-serif; font-weight: 500;
+  font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+  letter-spacing: 0; line-height: 1;
+}
+
+/* -- Les flèches -- */
+.pratique-fleches { display: flex; align-items: center; gap: 18px; }
+.pratique-fleche {
+  display: grid; place-items: center;
+  width: 46px; height: 46px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--trait);
+  background: transparent; color: var(--encre); cursor: pointer;
+}
+.pratique-fleche svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.pratique-fleche:disabled { opacity: .3; cursor: default; }
+.pratique-compte {
+  min-width: 5.5ch; text-align: center;
+  font-family: 'Geist Mono', monospace; font-size: .75rem; letter-spacing: .14em;
+  font-variant-numeric: tabular-nums; color: var(--encre-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pratique-carte, .pratique-texte { transition-duration: .01s !important; }
+  .pratique-carte.invite { animation: none; }
+}
+
+/* ---- Les outils d'un projet ou d'un métier -----------------------------------
+   À la manière des projets de simeonamoussou.com : le logo seul, de la
+   couleur du texte, sans bulle ni cadre. Au survol, il grossit un peu, prend
+   la couleur de sa marque (--couleur, posée par js/app.js) avec un halo de
+   la même teinte, et son nom paraît dessous dans une étiquette de verre. Le
+   curseur de verre les entoure et se teinte de leur couleur (js/curseur.js).
+   Un outil sans logo s'écrit en initiales, en Clash, au même corps. Dans les
+   travaux, ils montent à leur place en cascade quand la pièce arrive devant
+   (`.en-face`).
+
+   --- RÉGLAGES ---
+   --glyphe   la taille d'un logo (celle de Siméon : clamp(2rem, 4vw, 3rem))
+   85%        sa force au repos ; il prend toute l'encre au survol
+   1.1        de combien il grossit au survol                                 */
+.outils-logos {
+  --glyphe: clamp(2rem, 4vw, 3rem);
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+.pratique-carte .outils-logos { --glyphe: clamp(1.75rem, 2.8vw, 2.6rem); }
+.outil-logo {
+  position: relative;
+  color: color-mix(in srgb, var(--encre) 85%, transparent);
+  transition: transform .3s ease, color .3s ease;
+}
+@media (hover: hover) {
+  .outil-logo:hover { transform: scale(1.1); color: var(--couleur, var(--encre)); z-index: 2; }
+  .outil-logo:hover .outil-glyphe {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--couleur, var(--encre)) 55%, transparent));
+  }
+  .outil-logo:hover .outil-nom { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.outil-glyphe {
+  display: grid; place-items: center;
+  width: var(--glyphe); height: var(--glyphe);
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+          mask: var(--logo) center / contain no-repeat;
+}
+/* pas de pictogramme : les initiales, écrites au corps du logo */
+.outil-glyphe-texte {
+  width: auto; min-width: var(--glyphe);
+  background: none; -webkit-mask: none; mask: none;
+  font: 600 calc(var(--glyphe) * .62)/1 'Clash Display', sans-serif;
+  letter-spacing: -.01em; color: inherit;
+}
+/* le nom de l'outil : une étiquette de verre sous le logo, au survol, avec une
+   pastille de sa couleur. Invisible au repos, mais toujours lue par qui lit la
+   page sans la voir. Elle se dessine à l'échelle inverse du logo grossi. */
+.outil-nom {
+  position: absolute; left: 50%; top: calc(100% + 10px);
+  display: flex; align-items: center; gap: .55em;
+  padding: .5em .9em .5em .75em; border-radius: 999px;
+  font: 600 .8rem/1 'Geist', sans-serif; letter-spacing: .01em;
+  color: var(--carte-encre); white-space: nowrap;
+  pointer-events: none;
+  opacity: 0; transform: translate(-50%, -6px) scale(.88);
+  transition: opacity .22s ease, transform .4s var(--courbe);
+}
+.outil-nom-point {
+  width: .55em; height: .55em; border-radius: 50%; flex: none;
+  background: var(--couleur, var(--encre));
+  box-shadow: 0 0 8px var(--couleur, transparent);
+}
+/* dans les travaux, ils arrivent avec la pièce */
+.travail .outil-glyphe {
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .5s ease calc(var(--rang, 0) * 45ms),
+              transform .7s var(--courbe) calc(var(--rang, 0) * 45ms);
+}
+.travail.en-face .outil-glyphe { opacity: 1; transform: none; }
+
+/* un titre de section sur plusieurs lignes (<br>) : chaque ligne masque ses
+   propres lettres ; un <em> en colore une partie */
+.titre-monte.en-lignes { display: block; overflow: visible; padding-top: 0; }
+.titre-ligne { display: flex; overflow: hidden; padding-top: .06em; }
+.titre-accent { color: var(--accent); }
+
+/* ---- Travaux -------------------------------------------------------------
+   Au-delà de 1000 px, la page se retient sur la section : le panneau reste
+   collé et les pièces passent à l'horizontale, une à une, jusqu'à la dernière.
+   En dessous, ou si le visiteur demande moins de mouvement, la grille reprend
+   sa place et tout se déroule normalement.                                   */
+.travaux-scene { position: relative; }
+.travaux-scene.en-rail { height: calc(100svh + var(--course, 0px)); }
+
+.travaux-scene.en-rail .travaux-collee {
+  position: sticky; top: 0; height: 100svh;
+  display: flex; flex-direction: column;
+  gap: clamp(18px, 3vh, 32px);
+  padding: 0 0 clamp(26px, 5vh, 48px);
+  /* le rail déborde jusqu'aux bords de l'écran : les pièces sortent du cadre
+     au lieu de disparaître à 100 px du bord */
+  margin-inline: calc(var(--marge) * -1);
+  overflow: hidden;
+  /* les pièces se règlent sur la largeur du panneau, pas sur celle de la
+     fenêtre : 100vw compterait aussi la barre de défilement */
+  container-type: inline-size;
+}
+/* Une pièce par écran. Chacune prend toute la largeur du panneau et toute sa
+   hauteur ; un filet vertical, de haut en bas, sépare deux pièces qui se
+   suivent. Le haut de chaque pièce laisse passer l'en-tête. */
+.travaux-scene.en-rail .travaux {
+  flex: 1; min-height: 0;
+  display: flex; width: max-content;
+  grid-template-columns: none; gap: 0;
+  will-change: transform;
+}
+.travaux-scene.en-rail .travail {
+  flex: 0 0 auto; width: 100cqw;
+  padding: clamp(84px, 13vh, 150px) var(--marge) 0;
+  align-content: center;
+}
+.travaux-scene.en-rail .travail + .travail { border-top: 0; border-left: 1px solid var(--trait); }
+/* sur un écran court, le visuel cède en largeur pour tenir en hauteur */
+.travaux-scene.en-rail .travail-cadre {
+  width: min(100%, calc((100svh - 300px) * 4 / 3));
+  justify-self: start;
+}
+
+/* l'avancée : le filet de ce qui est parcouru, et le rang de la pièce */
+.travaux-avance {
+  flex: none; display: flex; align-items: center; gap: 18px;
+  margin-inline: var(--marge) var(--jauge-degage);
+}
+.travaux-jauge { flex: 1; height: 1px; background: var(--trait); }
+.travaux-compte {
+  font-size: .8125rem; color: var(--encre-2);
+  font-variant-numeric: tabular-nums; letter-spacing: .04em;
+}
+.travaux-compte i { font-style: normal; }
+.travaux-compte i:first-child { color: var(--encre); }
+.travaux-scene:not(.en-rail) .travaux-avance { display: none; }
+.travaux-jauge i {
+  display: block; height: 100%; background: var(--encre);
+  transform: scaleX(var(--avance, 0)); transform-origin: left;
+}
+
+/* ---- Une pièce -------------------------------------------------------------
+   En haut, la ligne qui dit ce que c'est. Dessous, deux colonnes : à gauche le
+   titre, un filet, les logos des outils et le rôle ; à droite le visuel, dans
+   son cadre. Sous le seuil du rail, les pièces s'empilent, séparées par un
+   filet horizontal.                                                         */
+.travaux { display: grid; }
+.travail {
+  display: grid; align-content: start;
+  gap: clamp(18px, 2.6vh, 26px);
+  padding: clamp(48px, 8vh, 96px) 0;
+}
+.travail + .travail { border-top: 1px solid var(--trait); }
+
+.travail-description {
+  margin: 0 0 clamp(14px, 3vh, 30px); max-width: 90ch;
+  font-family: 'Geist Mono', monospace;
+  font-size: .6875rem; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--encre-2);
+}
+.travail-corps {
+  display: grid; gap: clamp(32px, 5vw, 72px);
+  grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
+  align-items: center;
+}
+/* le visuel à gauche, les mots à droite */
+.travail-corps > .travail-cadre { order: -1; }
+.travail-mots { min-width: 0; }
+.travail-titre {
+  margin: 0;
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: clamp(2.25rem, 5.2vw, 5rem); line-height: .95; letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.travail-filet {
+  display: block; height: 1px; background: var(--trait);
+  margin: clamp(22px, 4vh, 40px) 0 clamp(20px, 3.4vh, 32px);
+}
+
+.travail-role {
+  margin: clamp(20px, 3vh, 28px) 0 0;
+  font-size: .9375rem; color: var(--encre-2);
+}
+
+/* Le cadre du visuel. Avec une adresse, il gagne une barre de navigateur :
+   trois pastilles et le domaine du projet. */
+.travail-cadre {
+  display: block; overflow: hidden;
+  border: 1px solid var(--trait); border-radius: 14px;
+  background: var(--plaque);
+  color: inherit; text-decoration: none;
+}
+.cadre-barre {
+  display: flex; align-items: center; gap: 14px;
+  padding: 11px 14px; border-bottom: 1px solid var(--trait);
+}
+.cadre-points { display: flex; gap: 7px; flex: none; }
+.cadre-points i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+.cadre-points i:nth-child(2) { background: #febc2e; }
+.cadre-points i:nth-child(3) { background: #28c840; }
+.cadre-adresse {
+  flex: 1; min-width: 0; padding: 5px 12px; border-radius: 999px;
+  background: var(--plaque);
+  font-size: .75rem; color: var(--encre-2); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.travail-plaque {
+  aspect-ratio: 4 / 3; position: relative; overflow: hidden;
+  display: grid; place-items: center; padding: 24px; text-align: center;
+}
+/* le visuel va jusqu'aux bords du cadre : le padding ne sert qu'au marqueur
+   d'emplacement vide */
+.travail-plaque img, .travail-plaque video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .8s var(--courbe);
+}
+.travail:hover .travail-plaque img,
+.travail:hover .travail-plaque video { transform: scale(1.045); }
+
+/* La dernière pièce : une invitation à voir la suite ailleurs. */
+.travail-suite { justify-items: start; align-content: center; }
+.travail-suite .travail-titre { font-size: clamp(2.5rem, 6.6vw, 6.5rem); }
+.travail-suite .travail-filet { justify-self: stretch; margin: 0; }
+
+@media (max-width: 760px) {
+  .travail-corps { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Sur le rail, « voir plus » n'a pas besoin d'un écran entier : il arrive à
+   côté de la dernière pièce, qui reste en partie visible. */
+.travaux-scene.en-rail .travail-suite { width: min(52cqw, 760px); }
+
+/* Empilées (écran étroit) : « voir plus » n'est plus une pièce entière mais
+   une ligne — le titre, un filet, le bouton. */
+.travaux-scene:not(.en-rail) .travail-suite {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: clamp(16px, 2.5vw, 32px);
+  padding: clamp(28px, 5vh, 56px) 0;
+}
+.travaux-scene:not(.en-rail) .travail-suite .travail-titre { font-size: clamp(1.8rem, 3.6vw, 3rem); }
+.travaux-scene:not(.en-rail) .travail-suite .travail-filet { flex: 1; min-width: 60px; margin: 0; }
+
+/* ---- Une pièce qui entre en scène ----------------------------------------
+   Les pièces entrent au fil du défilement : `--p` (posé par js/travaux.js)
+   va de 0 à 1 pendant qu'elle monte dans l'écran — ou, sur le rail, pendant
+   qu'elle glisse de la droite — et chaque morceau en prend sa part, l'un
+   après l'autre :
+     la ligne du dessus glisse de la gauche ;
+     le titre monte, lettre à lettre ;
+     le filet se trace ;
+     les logos surgissent un à un (--rang) ;
+     le rôle paraît ;
+     le cadre se redresse d'une légère inclinaison, et la capture, dedans,
+     recule à sa taille.
+   Tout est lié au défilement, lissé (SUITE dans js/travaux.js) : l'entrée
+   glisse derrière le geste ; en remontant, tout repart.
+   --- RÉGLAGES --- les nombres soustraits à --p : le moment où chaque morceau
+   part ; les multiplicateurs : sa vitesse ; 14deg, 90px : l'inclinaison et la
+   montée du cadre ; 1.18 : le recul de la capture.                        */
+.travaux-scene.en-vie .travail {
+  --k-filet: clamp(0, calc((var(--p, 1) - .22) * 2.2), 1);
+  --k-cadre: clamp(0, calc((var(--p, 1) - .02) * 1.5), 1);
+}
+.travaux-scene.en-vie .travail-description {
+  opacity: clamp(0, calc(var(--p, 1) * 3), 1);
+  transform: translateX(calc((1 - clamp(0, var(--p, 1) * 2.2, 1)) * -48px));
+}
+/* le titre monte lettre à lettre, chacune de sous sa ligne (le mot la masque) */
+.travail-titre .mot { display: inline-block; white-space: nowrap; }
+.travail-titre .lettre { display: inline-block; }
+.travaux-scene.en-vie .travail-titre .mot { overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; vertical-align: top; }
+.travaux-scene.en-vie .travail-titre .lettre {
+  --k-lettre: clamp(0, calc((var(--p, 1) - .06 - var(--i, 0) * .018) * 3.4), 1);
+  transform: translateY(calc((1 - var(--k-lettre)) * 108%)) rotate(calc((1 - var(--k-lettre)) * 7deg));
+  transform-origin: 0 100%;
+}
+.travaux-scene.en-vie .travail-filet {
+  transform: scaleX(var(--k-filet)); transform-origin: left;
+}
+.travaux-scene.en-vie .travail .outil-glyphe {
+  --k-logo: clamp(0, calc((var(--p, 1) - .34 - var(--rang, 0) * .06) * 4), 1);
+  transition: none;
+  opacity: var(--k-logo);
+  transform: translateY(calc((1 - var(--k-logo)) * 26px))
+             rotate(calc((1 - var(--k-logo)) * -12deg))
+             scale(calc(.6 + .4 * var(--k-logo)));
+}
+.travaux-scene.en-vie .travail-role,
+.travaux-scene.en-vie .travail-suite .bouton-pilule {
+  opacity: clamp(0, calc((var(--p, 1) - .5) * 3), 1);
+}
+.travaux-scene.en-vie .travail-cadre {
+  opacity: clamp(0, calc(var(--k-cadre) * 1.6), 1);
+  transform: perspective(1400px)
+             translateY(calc((1 - var(--k-cadre)) * 90px))
+             rotateX(calc((1 - var(--k-cadre)) * 14deg))
+             scale(calc(.92 + .08 * var(--k-cadre)));
+  transform-origin: 50% 100%;
+}
+.travaux-scene.en-vie .travail-plaque img,
+.travaux-scene.en-vie .travail-plaque video {
+  transform: scale(calc(1.18 - .18 * var(--k-cadre)));
+  /* le survol grossit par `scale`, à part : le défilement garde la main sur transform */
+  transition: scale .8s var(--courbe);
+}
+.travaux-scene.en-vie .travail:hover .travail-plaque img,
+.travaux-scene.en-vie .travail:hover .travail-plaque video { scale: 1.045; }
+
+/* ---- Parcours -----------------------------------------------------------
+   Trois colonnes : le poste et l'année à gauche, une allée au milieu où passe
+   la ligne, ce qui s'y est fait à droite. La ligne se trace au défilement
+   (`--trace`, posé par js/app.js) et s'efface vers le haut ; son point
+   brille à la pointe. Chaque étape s'allume quand il l'atteint (`--vu`).
+   Sur téléphone, la ligne passe à gauche et tout s'empile à sa droite.
+
+   Comme chez Moncy, le contenu glisse vers le bas pendant qu'on défile
+   (`--glisse`, jusqu'à 20 % de sa hauteur) : la section reste plus longtemps
+   à l'écran. La ligne et son point n'apparaissent qu'à l'arrivée sur la
+   section (`--allume`) ; le point pulse pendant tout son trajet et se pose en
+   pleine lumière une fois arrivé (`.arrive`).
+
+   --- RÉGLAGES ---
+   --allee : la largeur du milieu, où passe la ligne.
+   gap de .parcours : l'écart entre deux étapes.
+   margin-bottom du repère et padding-bottom de la section : l'air avant le
+           contenu, et après lui (il laisse aussi la place au glissement).
+   20% dans .parcours-cadre : jusqu'où le contenu glisse.
+   .1 dans l'opacité de .parcours-etape : une étape pas encore atteinte.
+   box-shadow de .parcours-point et @keyframes parcours-pouls : la lueur et
+           sa pulsation (.8s, celle de Moncy).
+   POINTE et ALLUME, en tête de `parcours()` dans js/app.js : où se tient
+   la pointe à l'écran, et sur combien de pixels une étape s'allume.      */
+.section-parcours { padding-bottom: clamp(180px, 30vh, 340px); }
+.section-parcours > .section-repere { margin-bottom: clamp(64px, 11vh, 130px); }
+.parcours-cadre {
+  --allee: clamp(72px, 16vw, 240px);
+  position: relative;
+  transform: translateY(calc(var(--glisse, 0) * 20%));
+}
+.parcours {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: clamp(76px, 14vh, 150px);
+}
+.parcours-etape {
+  display: grid; align-items: start;
+  grid-template-columns: minmax(0, 1fr) var(--allee) minmax(0, 1fr);
+  opacity: calc(.1 + .9 * var(--vu, 1));
+}
+.parcours-gauche {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: clamp(16px, 2.4vw, 32px); min-width: 0;
+}
+.parcours-poste {
+  margin: 0;
+  font-family: 'Clash Display', sans-serif; font-weight: 500;
+  font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1; letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.parcours-structure {
+  margin: .55em 0 0;
+  font-size: clamp(1rem, 1.35vw, 1.25rem); color: var(--encre-2);
+}
+.parcours-annee {
+  margin: 0; flex: none;
+  font-family: 'Clash Display', sans-serif; font-weight: 500;
+  font-size: clamp(2rem, 3.4vw, 3rem); line-height: .95; letter-spacing: 0;
+  font-variant-numeric: tabular-nums; text-transform: uppercase;
+}
+.parcours-texte {
+  grid-column: 3; margin: 0; max-width: 46ch;
+  font-size: clamp(.9375rem, 1.1vw, 1.0625rem); line-height: 1.6;
+}
+/* la ligne, au milieu de l'allée : pleine en bas, effacée vers le haut */
+.parcours-ligne {
+  position: absolute; top: 0; left: 50%; z-index: 1;
+  width: 2px; margin-left: -1px;
+  height: calc(var(--trace, 1) * 100%);
+  opacity: var(--allume, 1);
+  background: linear-gradient(to top,
+              var(--encre) 20%,
+              color-mix(in srgb, var(--encre) 45%, transparent) 50%,
+              transparent 95%);
+  pointer-events: none;
+}
+.parcours-point {
+  position: absolute; left: 50%; bottom: 0;
+  width: 10px; height: 10px; border-radius: 50%;
+  transform: translate(-50%, 50%);
+  background: var(--encre);
+  --lueur-pleine:
+    0 0 5px 2px color-mix(in srgb, var(--encre) 75%, transparent),
+    0 0 16px 6px color-mix(in srgb, var(--encre) 48%, transparent),
+    0 0 110px 22px color-mix(in srgb, var(--encre) 24%, transparent);
+  --lueur-basse: 0 0 5px 2px color-mix(in srgb, var(--encre) 75%, transparent);
+  box-shadow: var(--lueur-pleine);
+}
+/* en route, il pulse — le scintillement de Moncy, à l'identique */
+.parcours-cadre.en-route .parcours-point { animation: parcours-pouls .8s linear infinite; }
+@keyframes parcours-pouls {
+  10%, 20%, 50%, 70%, 90% { box-shadow: var(--lueur-basse); }
+  0%, 30%, 64%, 80%, 100% { box-shadow: var(--lueur-pleine); }
+}
+@media (max-width: 760px) {
+  .parcours-cadre { padding-left: 30px; }
+  .parcours-ligne { left: 5px; }
+  .parcours-etape { grid-template-columns: minmax(0, 1fr); }
+  .parcours-texte { grid-column: 1; margin-top: 16px; }
+  .parcours-annee { font-size: clamp(1.5rem, 7vw, 2rem); }
+}
+
+/* ---- Outils : la vitrine ---------------------------------------------------
+   D'après « Visual Archive » de prathamfolio.com. La section est haute : un
+   moment pour le titre seul, puis un pas par carte. Le titre reste collé au
+   milieu ; les cartes, posées dans une couche par-dessus, traversent l'écran.
+
+   js/outils.js pose sur chaque carte :
+     --p   où elle en est de sa traversée, de 0 (entre en bas) à 1 (sort en haut)
+     --x --l --v --r   sa voie : bord gauche, largeur, vitesse, inclinaison
+   et le CSS en tire tout le mouvement.
+
+   --- RÉGLAGES ---
+   Chaque carte bouge comme le formulaire (js/vivant.js : --rx, --ry, --z).
+
+   5px         le flou à l'entrée et à la sortie (chez Pratham : 5)
+   .3 / .7     la bande du milieu où la carte est nette (30 % – 70 %)
+   90px        la course ajoutée par cran de vitesse (--v)
+   18deg       l'inclinaison en profondeur au passage
+   ------------------------------------------------------------------------- */
+.section-outils { padding-top: 0; }
+.vitrine {
+  position: relative;
+  height: calc((var(--entree, .55) + var(--n, 8) * var(--pas, .34) + .6) * 100svh);
+}
+.vitrine-titre-cadre {
+  position: sticky; top: 0; height: 100svh;
+  display: grid; place-items: center;
+  pointer-events: none;
+}
+.vitrine-titre {
+  margin: 0; display: grid; justify-items: center;
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: clamp(3.4rem, 12vw, 11.5rem); line-height: .9;
+  color: color-mix(in srgb, var(--encre) 9%, transparent);
+  text-align: center;
+}
+.vitrine-cartes {
+  position: absolute; inset: 0;
+  margin: 0; padding: 0; list-style: none;
+}
+.vitrine-carte {
+  /* elle reste sombre sur tous les fonds : ses encres ne suivent pas la page */
+  --encre: #f7f3ee; --encre-2: #a89f9b; color: var(--encre);
+  --p: .5;
+  --largeur: clamp(150px, 17vw, 260px);
+  position: absolute;
+  top: calc((var(--entree, .55) + var(--i, 0) * var(--pas, .34)) * 100svh + 50svh);
+  left: calc(var(--x, 10) * 1%);
+  width: calc(var(--largeur) * var(--l, 1));
+  aspect-ratio: 3 / 4;
+  container-type: inline-size;   /* le nom se règle sur la largeur de la carte */
+  display: grid; align-content: end; gap: 6px;
+  padding: clamp(16px, 1.6vw, 24px);
+  border-radius: 18px;
+  border: 1px solid var(--carte-cadre);
+  background:
+    radial-gradient(120% 70% at 50% 0%,
+      color-mix(in srgb, var(--couleur, var(--encre)) 26%, transparent), transparent 70%),
+    var(--vitrine-carte);
+  box-shadow: var(--carte-ombre);
+  transform:
+    perspective(900px)
+    translate3d(0, calc((.5 - var(--p)) * var(--v, 0) * 90px), 0)
+    rotateX(calc((var(--p) - .5) * -18deg + var(--rx, 0deg)))
+    rotateY(var(--ry, 0deg))
+    rotateZ(calc((var(--p) - .5) * var(--r, 0) * 1deg))
+    translateZ(var(--z, 0px));
+  filter: blur(calc(5px * max(0, (.3 - var(--p)) / .3, (var(--p) - .7) / .3)));
+  will-change: transform, filter;
+}
+.vitrine-logo {
+  position: absolute; top: 20%; left: 50%;
+  width: 38%; aspect-ratio: 1; translate: -50% 0;
+  background: var(--couleur, var(--encre));
+  -webkit-mask: var(--logo) center / contain no-repeat;
+          mask: var(--logo) center / contain no-repeat;
+}
+/* le vrai logo, avec ses couleurs à lui */
+.vitrine-symbole {
+  position: absolute; top: 20%; left: 50%;
+  width: 38%; aspect-ratio: 1; translate: -50% 0;
+  object-fit: contain;
+  user-select: none; -webkit-user-select: none;
+}
+/* pas de pictogramme : le sigle, à la manière des carrés d'Adobe */
+.vitrine-logo-texte {
+  display: grid; place-items: center;
+  background: none; -webkit-mask: none; mask: none;
+  border: 2px solid var(--couleur, var(--encre)); border-radius: 18%;
+  font: 600 clamp(1.6rem, 2.6vw, 2.6rem)/1 'Clash Display', sans-serif;
+  color: var(--couleur, var(--encre));
+}
+.vitrine-nom {
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: min(1.6rem, 11cqi); line-height: 1;
+}
+.vitrine-famille {
+  margin: 0;
+  font: 500 .6875rem/1 'Geist Mono', monospace;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--encre-2);
+}
+.vitrine-texte {
+  margin: 4px 0 0; font-size: .8125rem; line-height: 1.35;
+  color: var(--encre-2);
+}
+@media (max-width: 760px) {
+  .vitrine-carte { --largeur: 40vw; }
+  .vitrine-texte { display: none; }
+}
+
+/* ---- Contact --------------------------------------------------------------
+   Les mots à gauche, le formulaire à droite. Le formulaire n'envoie rien :
+   il prépare un message dans la messagerie du visiteur. Aucun serveur, donc
+   le site s'héberge toujours n'importe où.                                  */
+/* Dernière section avant le pied : on veut la voir entière dans le dernier
+   écran de la page. Son souffle cède donc avant son contenu — sinon son haut,
+   titre compris, passe sous l'en-tête et le formulaire paraît décapité. */
+.contact {
+  padding-top: clamp(56px, 9vh, 150px);
+  padding-bottom: clamp(40px, 6vh, 100px);
+}
+/* le repère y est serré contre son titre, pour la même raison */
+.contact-mots > .section-repere { margin-bottom: clamp(12px, 1.6vh, 20px); }
+
+.contact-corps {
+  display: grid; gap: clamp(36px, 6vw, 92px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  perspective: 1500px; perspective-origin: 72% 40%;
+}
+.contact-mots { grid-column: 1; }
+.contact-mots { display: grid; }
+
+.contact-titre {
+  font-size: clamp(2rem, 5.4vw, 4.4rem);
+  letter-spacing: 0; line-height: .94; max-width: 13ch;
+}
+.contact-texte { max-width: 40ch; padding-top: clamp(16px, 2.6vh, 26px); color: var(--encre-2); }
+.contact-mail {
+  display: inline-block; justify-self: start;
+  margin-top: calc(clamp(22px, 4vh, 44px) - .3em);
+  font-family: 'Clash Display', sans-serif; font-weight: 500;
+  font-size: clamp(1.1rem, 2.4vw, 1.9rem); letter-spacing: 0;
+  text-decoration: none;
+  padding: .3em .7em; margin-inline: -.7em; margin-bottom: -.3em; border-radius: 999px;
+}
+.contact-infos {
+  display: flex; flex-wrap: wrap; gap: clamp(26px, 5vw, 70px);
+  margin: clamp(34px, 6vh, 64px) 0 0; padding-top: 20px;
+  border-top: 1px solid var(--trait);
+  font-size: .9375rem;
+}
+.contact-infos dt { color: var(--encre-2); padding-bottom: 6px; }
+.contact-infos dd { margin: 0; }
+.contact-reseaux { display: flex; flex-wrap: wrap; gap: 18px; }
+.contact-reseaux a {
+  display: inline-block; padding: .25em .7em; margin: -.25em -.7em; border-radius: 999px;
+  text-decoration: underline 1px var(--trait); text-underline-offset: .3em;
+}
+
+/* ---- La carte du formulaire ------------------------------------------------
+   Deux états, comme dans le skill dont elle vient.
+
+   Par défaut, un verre de feuille de style : un fond très pâle, un cadre d'un
+   pixel et un flou d'arrière-plan. C'est le filet de sécurité — sans WebGL, la
+   carte doit quand même tenir debout.
+
+   Dès que le moteur rend la vraie dalle (`body.dalle-verre`), tout cela
+   s'efface : fond, cadre et flou s'en vont, et il ne reste que l'arête
+   lumineuse et l'éclat de coin, posés par-dessus. Le verre vient alors du
+   volume et non du dessin — une tranche biseautée qui plie le cyclo et l'étale
+   en trois indices, un corps fumé qui tamise la page sous le texte.
+   Mesures, typographie et espacements restent ceux de 3D Fring ; seules les
+   teintes se retournent pour l'éclairage clair.                              */
+.contact-carte {
+  grid-column: 2; grid-row: 1 / span 2;
+  position: relative; width: 100%; max-width: 600px; justify-self: end;
+  border-radius: 30px; padding: 40px 44px 38px;
+  font-family: 'Geist', sans-serif;
+  color: var(--carte-encre);
+  transform-style: preserve-3d; will-change: transform;
+  border: 1px solid var(--carte-cadre);
+  background: var(--carte-fond);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+          backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--carte-ombre);
+}
+body.dalle-verre .contact-carte {
+  border-color: transparent; background: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none;
+}
+.contact-carte::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; padding: 1px;
+  transition: filter .45s ease;
+  background: linear-gradient(135deg,
+    var(--carte-arete-a) 0%, var(--carte-arete-b) 28%,
+    var(--carte-arete-b) 60%, var(--carte-arete-c) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+}
+.contact-carte::after {
+  content: ''; position: absolute; inset: 1px; border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at var(--eclat-x, 18%) var(--eclat-y, 0%),
+              var(--carte-eclat), transparent 55%);
+  opacity: var(--eclat-force, 1);
+  transition: opacity .4s ease;
+}
+.contact-carte:hover::before { filter: brightness(1.45); }
+.contact-carte > * { position: relative; z-index: 1; }
+
+.carte-tete {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 32px;
+  font: 500 11px/1 'Geist', sans-serif;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--carte-encre-2);
+}
+.carte-tete .fleche-coin { font-size: 20px; letter-spacing: 0; }
+
+.carte-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 32px; }
+.champ { display: flex; flex-direction: column; gap: 10px; }
+.champ-large { grid-column: 1 / -1; }
+.champ-nom {
+  font: 500 12px/1 'Geist', sans-serif;
+  letter-spacing: .04em; color: var(--carte-encre-2);
+}
+.champ-nom em { font-style: normal; color: var(--carte-etoile); }
+.champ-nom small {
+  font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--carte-encre-3); margin-left: 8px;
+}
+.champ input, .champ textarea {
+  width: 100%; background: transparent; border: 0; border-radius: 0;
+  border-bottom: 1px solid var(--carte-filet);
+  padding: 6px 0 12px; color: var(--carte-encre); outline: none;
+  -webkit-appearance: none; appearance: none;
+  font: 300 16px/1.4 'Geist', sans-serif;
+  transition: border-color .3s;
+}
+.champ textarea { min-height: 104px; resize: vertical; }
+.champ input::placeholder, .champ textarea::placeholder { color: var(--carte-encre-3); }
+.champ input:focus, .champ textarea:focus { border-bottom-color: var(--carte-filet-f); }
+
+.carte-pied {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 20px; margin-top: 34px;
+}
+.carte-note {
+  font-size: 10.5px; line-height: 1.7; letter-spacing: .3px;
+  color: var(--carte-encre-3);
+}
+
+.bouton-pilule {
+  display: inline-flex; align-items: center; gap: 18px;
+  padding: 16px 26px; border-radius: 999px;
+  border: 1px solid var(--rouge-plein);
+  background: var(--rouge-plein);
+  color: #fff;
+  font: 500 13px/1 'Geist', sans-serif; letter-spacing: .2px;
+  white-space: nowrap;
+  text-decoration: none;          /* il sert aussi de lien */
+  cursor: pointer;
+  transition: background-color .5s var(--courbe), color .5s var(--courbe),
+              border-color .5s var(--courbe);
+}
+.bouton-pilule .fleche-coin { font-size: 16px; }
+.bouton-pilule[disabled] { opacity: .45; cursor: not-allowed; }
+.bouton-pilule[disabled]:hover {
+  background: var(--rouge-plein); color: #fff; border-color: var(--rouge-plein);
+}
+/* La pilule en verre — le bouton « GitHub », au bout des travaux. */
+.bouton-pilule.verre {
+  position: relative;
+  border-color: var(--carte-cadre); background: var(--carte-fond);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .14), inset 0 0 0 var(--remplir, 0px) var(--encre);
+  transition: box-shadow .5s var(--courbe), color .5s var(--courbe);
+}
+.bouton-pilule.verre > * { position: relative; z-index: 1; }
+/* elle se remplit comme les autres boutons (voir « Les boutons ») */
+.bouton-pilule.verre:hover { border-color: var(--carte-cadre); background: var(--carte-fond); }
+
+@media (max-width: 1000px) {
+  .contact-corps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 40px; }
+  .contact-carte { grid-column: 1; grid-row: auto; justify-self: stretch; max-width: none; padding: 32px 26px; }
+  .carte-champs { grid-template-columns: 1fr; gap: 24px; }
+  .carte-pied { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---- Pied de page ------------------------------------------------------- */
+/* Le pied : une ligne, puis ton nom sur toute la largeur. Le nom monte par le
+   bas de l'écran sur les derniers pixels de la page (d'après Adobe Labs), puis
+   ses lettres fuient le pointeur comme celles du labo : voir js/pied.js, qui
+   calcule aussi sa taille. Le bas des lettres est coupé par le bord de l'écran.
+
+   --- RÉGLAGES ---
+   margin-bottom de .pied-grand : la part des lettres coupée par le bas.     */
+.pied {
+  color: var(--encre);
+  border-top: 1px solid var(--trait);
+  padding: clamp(48px, 9vh, 96px) var(--marge) 0;
+  overflow: clip;
+}
+.pied-ligne {
+  display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;
+  font-size: .8125rem; color: var(--encre-2);
+}
+.pied-grand {
+  position: relative;   /* les lettres se placent depuis lui : voir `Labo.fuir` */
+  display: flex; justify-content: center; column-gap: .2em;
+  margin: clamp(28px, 6vh, 64px) calc(-1 * var(--marge)) -.14em;
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  line-height: .86; letter-spacing: 0; white-space: nowrap;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+  will-change: transform;
+}
+.pied-mot { display: flex; }
+.pied-mot span { display: block; will-change: transform; }
+/* la dernière lettre en bordeaux, comme le prénom du labo */
+.pied-mot:last-child span:last-child { color: var(--rouge); }
+.pied-grand.deux-lignes { flex-wrap: wrap; }
+.pied-grand.deux-lignes .pied-mot { flex-basis: 100%; justify-content: center; }
+
+/* ---- La jauge de retour ------------------------------------------------------
+   Une pastille de verre en bas à droite — le verre du site, classe `verre`.
+   Son anneau bleu se remplit au défilement (js/app.js, `jaugeRetour`) ; un
+   appui ramène à l'accueil.
+
+   --- RÉGLAGES ---
+   --jauge-taille : son diamètre.
+   --jauge-bord   : sa distance aux bords de l'écran.
+   stroke-width de .jauge-trace : l'épaisseur de l'anneau bleu.            */
+/* ---- Les réseaux -----------------------------------------------------------
+   D'après moncy.dev, à ses mesures : une rangée d'icônes nues, couchée en bas
+   à gauche de l'accueil (chez lui, elle est debout), dans la vue — elle
+   s'efface donc avec lui. Les icônes
+   ont la couleur du texte, blanches en sombre, noires en clair. Au survol,
+   une bulle de verre givré vient les prendre (chez Moncy, c'est son curseur
+   qui s'étire en gélule) ; le curseur devient un petit point qui touche
+   l'icône visée, et celle-ci le suit un peu (js/reseaux.js : --dx, --dy).
+   Comme chez lui : seulement à la souris, et sur un écran assez large.
+
+   --- RÉGLAGES ---
+   50px / 28px   la case de chaque icône, et l'icône (celles de Moncy)
+   20px          l'écart entre deux icônes, et le bas de la colonne
+   left          sa place : 20 px avant le bord du contenu, comme chez lui
+   flex-direction  `row` couchée ; `column` debout, comme chez Moncy
+   .5s           l'arrivée de la bulle
+   --verre-flou  le givre de la bulle
+   ------------------------------------------------------------------------- */
+.reseaux {
+  position: absolute; z-index: 2;
+  left: max(6px, calc(var(--marge) - 20px));
+  bottom: 20px;
+  padding: 10px;
+  display: flex; flex-direction: row; gap: 20px;   /* couchée, à l'horizontale */
+}
+.reseaux[hidden] { display: none; }
+.accueil.efface .reseaux { visibility: hidden; }   /* effacée, elle ne se clique plus */
+@media (max-width: 899px), (hover: none) { .reseaux { display: none; } }
+
+.reseaux-bulle {
+  position: absolute; inset: 0; z-index: 0; border-radius: 999px;
+  --verre-flou: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+  opacity: 0; transform: scale(.82);
+  transition: opacity .5s ease-out, transform .5s var(--courbe);
+}
+.reseaux:hover .reseaux-bulle { opacity: 1; transform: none; }
+
+.reseau { position: relative; z-index: 1; display: block; width: 50px; height: 50px; }
+.reseau-lien {
+  position: absolute; left: 50%; top: 50%;
+  width: 28px; height: 28px;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+  color: var(--encre);
+}
+a.reseau-lien { border-radius: 50%; box-shadow: 0 0 0 9px transparent; }
+.reseau-logo {
+  display: block; width: 100%; height: 100%;
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+          mask: var(--logo) center / contain no-repeat;
+}
+.reseau-logo-texte {
+  display: grid; place-items: center;
+  background: none; -webkit-mask: none; mask: none;
+  font: 600 1.1rem/1 'Clash Display', sans-serif;
+}
+
+.jauge-retour {
+  position: fixed; right: var(--jauge-bord); bottom: var(--jauge-bord);
+  z-index: 2;                    /* sous l'en-tête et son menu, sur la page */
+  width: var(--jauge-taille); height: var(--jauge-taille); border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--carte-encre);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .18), inset 0 0 0 var(--remplir, 0px) var(--encre);
+  /* elle n'est pas là tant qu'on est à l'accueil */
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(12px) scale(.9);
+  transition: opacity .4s ease, transform .6s var(--courbe), visibility 0s linear .6s,
+              box-shadow .5s var(--courbe), color .5s var(--courbe);
+}
+.jauge-retour.visible {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition: opacity .4s ease, transform .6s var(--courbe), visibility 0s,
+              box-shadow .5s var(--courbe), color .5s var(--courbe);
+}
+.jauge-retour:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.jauge-anneau {
+  position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px);
+  transform: rotate(-90deg);     /* l'anneau part de midi */
+  overflow: visible; z-index: 1;
+}
+.jauge-piste, .jauge-trace { fill: none; stroke-width: 2.4; }
+.jauge-piste { stroke: var(--trait); }
+.jauge-trace {
+  stroke: var(--rouge); stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+}
+.jauge-fleche {
+  position: relative; z-index: 1;
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .5s var(--courbe);
+}
+.jauge-retour:hover .jauge-fleche { transform: translateY(-3px); }
+@media (max-width: 640px) {
+  :root { --jauge-taille: 48px; }
+}
+
+/* ---- Les titres qui s'allument ---------------------------------------------------
+   À la souris, les titres des métiers et des travaux gardent leur taille : au
+   repos un peu en retrait, ils prennent toute l'encre quand on passe sur leur
+   colonne ou leur projet — noir en clair, blanc en sombre. Le passage dure
+   le temps de la règle d'éclairage, en haut de la feuille (.35s).
+   Au doigt, rien ne se survole : ils restent à pleine encre.
+   --- RÉGLAGES ---  72% : leur force au repos (100%, plus de différence).   */
+@media (hover: hover) {
+  .travail-titre { color: color-mix(in srgb, var(--encre) 72%, transparent); }
+  .travail:hover .travail-titre { color: var(--encre); }
+}
+
+/* ---- Le curseur -----------------------------------------------------------------
+   À la souris, un petit cercle de verre remplace la flèche : ce qu'il survole
+   passe derrière le verre, flouté. Sur un lien de l'en-tête ou un bouton, il
+   fond sur lui et l'entoure d'une plaque de verre à sa mesure ; sur un bouton
+   ou une pastille déjà en verre, il s'y pose pile. Sur tout ce qui se clique,
+   le verre devient clair, pour qu'on voie ce qu'on vise.
+   Au doigt, au stylet, ou si le visiteur demande moins de mouvement, la
+   flèche habituelle reste (js/curseur.js). Dans un champ de texte, le cercle
+   s'efface devant la barre d'écriture.
+
+   --- RÉGLAGES ---
+   --verre-flou du .curseur : le flou sous le cercle.
+   sa taille, sa vitesse, ce qui l'attire : en tête de js/curseur.js.        */
+html.curseur-verre, html.curseur-verre * { cursor: none !important; }
+html.curseur-verre :is(input, textarea, [contenteditable]) { cursor: text !important; }
+html.curseur-verre select { cursor: default !important; }
+.curseur {
+  --verre-flou: 3px;
+  position: fixed; left: 0; top: 0; z-index: 1000;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .16);
+  opacity: 0;
+  transition: opacity .25s ease, --verre-flou .3s ease;
+}
+.curseur.visible { opacity: 1; }
+/* sur ce qui se clique, le verre devient clair : on voit ce qu'on vise */
+.curseur.sur-cible, .curseur.sur-lien { --verre-flou: 0px; }
+/* Autour d'une cible, la plaque n'a plus de fond : il délavait le mot qu'elle
+   entoure (en clair, le noir du survol virait au gris). Restent l'arête,
+   l'ombre et un éclat atténué. */
+.curseur.sur-cible { background: transparent; }
+/* sur un logo d'outil : le verre se teinte de sa couleur (--teinte-cible) */
+.curseur.sur-cible.sur-outil {
+  background: color-mix(in srgb, var(--teinte-cible) 14%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--teinte-cible) 35%, transparent);
+}
+.curseur.sur-cible::after { opacity: .45; }
+.curseur.sur-champ { opacity: 0; }
+/* Sur la colonne des réseaux : un petit point plein qui touche l'icône
+   visée. Blanc en « différence », comme le curseur de Moncy : il s'inverse
+   sur ce qu'il touche — noir sur une icône blanche, blanc sur le verre
+   sombre, et l'inverse en clair. On le voit donc toujours. */
+.curseur.sur-bloc {
+  background: #fff; border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  mix-blend-mode: difference;
+}
+.curseur.sur-bloc::before, .curseur.sur-bloc::after { display: none; }
+
+/* ---- Emplacements encore vides ------------------------------------------ */
+.a-remplir {
+  background: var(--accent); color: var(--accent-encre);
+  padding: .08em .42em .14em; font-size: .8125rem; font-family: 'Geist', sans-serif;
+  font-weight: 500; letter-spacing: 0; text-transform: none; display: inline-block;
+  line-height: 1.35;
+}
+
+/* ---- La couleur de la page --------------------------------------------------
+   Un fond uni, qui change de couleur en fondu selon la section qui tient le milieu
+   de l'écran (`data-fond` sur la section, recopié sur <html> : js/app.js,
+   `fondDeLaPage`). L'accueil, « ce que je fais » et les outils passent au beige, le
+   labo au bordeaux, le reste reste sombre. `clair-sous` (l'accueil) : le beige se
+   pose derrière la sphère au lieu de la couvrir. `sombre` (à propos) : la couleur
+   par défaut, demandée explicitement parce qu'à propos chevauche l'accueil.
+
+   Tout ce qui fond est une variable de <html>, jamais des couches superposées :
+   le fond, le voile du haut et la plaque derrière le nom ont ainsi exactement la
+   même teinte à chaque image du fondu, et le texte suit au même rythme.
+   --teinte-page  la couleur de la page, opaque : le voile et la plaque
+   --fond-page    la même, mais vide sur le sombre : la sphère reste visible dessous
+
+   --- RÉGLAGES ---
+   .9s            la durée du fondu (dans `html` ci-dessous, et DUREE_FONDU_MS
+                  dans js/app.js)
+   --beige        le fond clair ; --noir et --beige-2, ses encres
+   --rouge-plein  le fond du labo                                               */
+.fond-page {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--fond-page);
+}
+html {
+  --teinte-page: var(--cyclo-haut); --fond-page: transparent;
+  transition: --teinte-page .9s ease, --fond-page .9s ease,
+              --encre .9s ease, --encre-2 .9s ease, --trait .9s ease;
+}
+html[data-fond="rouge"] {
+  --teinte-page: var(--rouge-plein); --fond-page: var(--rouge-plein);
+  --encre-2: rgba(255, 255, 255, .85); --trait: rgba(255, 255, 255, .35);
+}
+html[data-fond|="clair"] {
+  --teinte-page: var(--beige); --fond-page: var(--beige);
+  --encre: var(--noir); --encre-2: var(--beige-2); --trait: rgba(26, 25, 27, .18);
+  --encre-inverse: var(--beige);
+}
+/* L'accueil : le beige passe SOUS la sphère (le fond du corps de la page), et non
+   devant elle ; ses points foncent pour s'y voir (js/app.js relit ces teintes). */
+html[data-fond="clair-sous"] {
+  --fond-page: transparent;
+  --sombre: 0;
+  --sphere-point: var(--noir); --sphere-dos: var(--rouge-plein); --sphere-survol: var(--rouge);
+}
+/* Le survol anime la couleur des mots en .5s. Pendant un fondu de la page, cette
+   animation les mettrait en retard sur le fond : les mots suivent l'encre seule. */
+html.fond-en-fondu :is(.entete-nom, .entete-nav a, .entete-langue, .entete-menu,
+  .ruban-bouton, .pratique-fleche, .bouton-pilule, .contact-mail, .contact-reseaux a, .reseau-lien) {
+  transition-property: background-color, border-color, box-shadow, opacity;
+}
+
+/* Sur le beige, le verre du menu, de la jauge et du curseur s'assombrit. */
+html[data-fond|="clair"] :is(.entete, .curseur, .jauge-retour) {
+  --carte-encre: var(--noir);
+  --carte-cadre: rgba(26, 25, 27, .24);
+  --carte-fond: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .2));
+  --carte-arete-a: rgba(26, 25, 27, .4); --carte-arete-b: rgba(26, 25, 27, .08);
+  --carte-arete-c: rgba(26, 25, 27, .25); --carte-eclat: rgba(255, 255, 255, .35);
+  --carte-ombre: 0 16px 44px rgba(26, 25, 27, .16);
+}
+html[data-fond="rouge"] .jauge-trace { stroke: #fff; }
+
+/* ---- Le labo -------------------------------------------------------------------
+   Quatre cases, sur la page passée au bordeaux (js/labo.js).
+   --- RÉGLAGES ---
+   --labo-h   la hauteur d'une case
+   7fr / 5fr  la largeur des deux cases de chaque rangée (la seconde rangée à
+              l'envers), et chaque case choisit son fond plus bas.             */
+.section-labo { padding-bottom: var(--respire); }
+.labo-tete {
+  display: grid; gap: 18px 48px; align-items: end;
+  margin-bottom: clamp(32px, 6vh, 64px);
+}
+.labo-titre {
+  margin: 0;
+  font-family: 'Clash Display', sans-serif; font-weight: 600;
+  font-size: clamp(3rem, 9vw, 8.5rem); line-height: .9; text-transform: uppercase;
+}
+.labo-texte { margin: 0; max-width: 28em; font-size: clamp(1rem, .94rem + .3vw, 1.2rem); }
+.labo-grille { --labo-h: clamp(280px, 42vh, 440px); display: grid; gap: clamp(12px, 1.4vw, 20px); }
+.labo-case { display: grid; grid-template-rows: var(--labo-h) auto; gap: 10px; min-width: 0; }
+.labo-scene {
+  position: relative; overflow: hidden; border-radius: 24px; touch-action: pan-y;
+  /* ce qui s'empile dans une scène reste dans la scène : sans ça, la carte du
+     dessus passerait devant le ruban du haut */
+  isolation: isolate;
+  background: var(--case, var(--noir)); color: var(--case-encre, #fff);
+}
+.labo-legende {
+  display: flex; justify-content: space-between; gap: 12px; margin: 0;
+  font-family: 'Geist Mono', monospace; font-size: .75rem;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.labo-legende strong { font-weight: 600; }
+.labo-legende span { color: var(--encre-2); }
+@media (min-width: 761px) {
+  .labo-tete { grid-template-columns: auto minmax(0, 1fr); }
+  .labo-grille { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .labo-case:nth-child(1), .labo-case:nth-child(4) { grid-column: span 7; }
+  .labo-case:nth-child(2), .labo-case:nth-child(3) { grid-column: span 5; }
+}
+.labo-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.labo-case-lettres .labo-scene {
+  --case: var(--creme); --case-encre: var(--noir);
+  display: grid; place-items: center; container-type: inline-size;
+}
+.labo-mot {
+  margin: 0; display: flex;
+  font-family: 'Clash Display', sans-serif; font-weight: 700; font-size: 24cqi; line-height: 1;
+  user-select: none; -webkit-user-select: none; pointer-events: none;
+}
+.labo-mot span { display: block; will-change: transform; }
+.labo-mot span:last-child { color: var(--rouge-plein); }
+.labo-case-verre .labo-scene {
+  --case: linear-gradient(120deg, #d9b36a, #b8622f 38%, #7b2233 72%, #111012);
+  display: grid; place-items: center; container-type: inline-size;
+}
+.labo-verre-mot {
+  margin: 0; font-family: 'Clash Display', sans-serif; font-weight: 700;
+  font-size: 26cqi; line-height: 1; color: #fff; text-transform: uppercase;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.labo-lentille {
+  position: absolute; left: 0; top: 0; pointer-events: none;
+  width: clamp(110px, 34cqi, 190px); aspect-ratio: 1; border-radius: 50%;
+  --verre-flou: 10px; will-change: transform;
+  transform: translate(50cqi, 50%) translate(-50%, -50%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .3);
+}
+.labo-case-cartes .labo-scene { --case: var(--creme); display: grid; place-items: center; }
+.labo-carte {
+  grid-area: 1 / 1; display: grid; place-items: end start;
+  width: min(46%, 220px); aspect-ratio: 4 / 5; padding: 16px; border-radius: 18px;
+  font-family: 'Clash Display', sans-serif; font-weight: 600; font-size: 1.6rem;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 16px 34px rgba(17, 16, 18, .22);
+  transition: transform .55s var(--courbe);
+}
+.labo-carte[data-teinte="0"] { background: var(--rouge-plein); color: #fff; }
+.labo-carte[data-teinte="1"] { background: var(--noir); color: #fff; }
+.labo-carte[data-teinte="2"] { background: #b8622f; color: #fff; }
+.labo-carte[data-rang="0"] { z-index: 3; }
+.labo-carte[data-rang="1"] { z-index: 2; transform: translate(6%, -5%) rotate(5deg) scale(.96); pointer-events: none; }
+.labo-carte[data-rang="2"] { z-index: 1; transform: translate(-6%, -9%) rotate(-5deg) scale(.92); pointer-events: none; }
+.labo-carte.tenue { transition: none; cursor: grabbing; }
+
+/* ---- La gerbe ------------------------------------------------------------------
+   Les logos des réseaux, à côté du formulaire de contact (js/reseaux.js). Au
+   large, ils ont leur colonne entre les mots et le formulaire ; plus étroit, ils
+   passent en rangée sous les mots ; au téléphone, en rangée au-dessus du
+   formulaire. Ils partent toujours de derrière lui.
+
+   Quatre boîtes l'une dans l'autre, chacune pour un seul mouvement :
+   .gerbe-lien    sa place, et le jaillissement
+   .gerbe-flotte  le flottement au repos
+   .gerbe-bulle   le verre : le survol, et l'aimant du pointeur (--dx, --dy)
+   .reseau-logo   le logo
+
+   --- RÉGLAGES ---
+   --gerbe-l, --gerbe-h  la largeur de la colonne, la hauteur de la rangée
+   --bulle               le diamètre des bulles (les paires à 84 %)
+   .95s et sa courbe     le jaillissement : le 1.55 fait dépasser puis revenir
+   90ms                  l'écart entre deux bulles
+   4.4s, 9px             la durée et l'amplitude du flottement
+   1.16, -8deg           ce que fait la bulle au survol
+   .9, .55               ce que font ses voisines
+   ------------------------------------------------------------------------- */
+.contact-gerbe {
+  --bulle: clamp(62px, 5.4vw, 84px);
+  --gerbe-h: 150px;
+  grid-column: 1; grid-row: 2;
+  position: relative; align-self: stretch;
+  min-height: var(--gerbe-h);
+  container-type: size;
+}
+.gerbe-lien {
+  /* en rangée : `--le-long` à l'horizontale, départ vers le formulaire à droite.
+     Posés ici et non sur la gerbe : ils lisent le rang de chaque bulle. */
+  --place-x: var(--le-long); --place-y: var(--en-travers);
+  --depart-x: calc((1 - var(--place-x)) * 100cqw + var(--bulle));
+  --depart-y: 0px;
+  position: absolute; display: block;
+  left: calc(var(--place-x) * 100%); top: calc(var(--place-y) * 100%);
+  width: var(--bulle); height: var(--bulle);
+  opacity: 0;
+  transform: translate(calc(-50% + var(--depart-x)), calc(-50% + var(--depart-y)))
+             scale(.2) rotate(calc(var(--penche) * 4));
+  /* au retour, elles rentrent vite et sans rebond */
+  transition: transform .35s ease-in, opacity .25s ease;
+}
+.contact-gerbe.sortie .gerbe-lien {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--penche));
+  transition: transform .95s cubic-bezier(.18, 1.55, .4, 1) calc(var(--rang) * 90ms),
+              opacity .3s ease calc(var(--rang) * 90ms);
+}
+.gerbe-lien:nth-child(even) { --bulle: clamp(52px, 4.5vw, 70px); }
+.gerbe-flotte { display: block; width: 100%; height: 100%; }
+.contact-gerbe.sortie .gerbe-flotte {
+  animation: gerbe-flotte calc(4.4s + var(--rang) * .7s) ease-in-out calc(var(--rang) * -1.3s) infinite alternate;
+}
+@keyframes gerbe-flotte {
+  from { transform: translateY(-4.5px); }
+  to   { transform: translateY(4.5px); }
+}
+.gerbe-bulle {
+  position: relative; display: grid; place-items: center;
+  width: 100%; height: 100%; border-radius: 50%;
+  --verre-flou: 14px;
+  color: var(--encre);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28), inset 0 0 0 var(--remplir, 0px) var(--marque, var(--encre));
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  transition: transform .5s cubic-bezier(.2, 1.6, .4, 1), opacity .3s ease,
+              box-shadow .5s var(--courbe), color .35s ease;
+}
+.gerbe-bulle .reseau-logo { position: relative; z-index: 1; width: 44%; height: 44%; }
+span.gerbe-lien .gerbe-bulle { opacity: .38; }
+@media (hover: hover) {
+  a.gerbe-lien:hover .gerbe-flotte { animation-play-state: paused; }
+  a.gerbe-lien:hover .gerbe-bulle {
+    --remplir: 60px;
+    color: var(--marque-encre, var(--encre-inverse));
+    box-shadow: 0 16px 42px color-mix(in srgb, var(--marque, var(--encre)) 42%, transparent),
+                inset 0 0 0 var(--remplir) var(--marque, var(--encre));
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.16) rotate(-8deg);
+  }
+  .contact-gerbe:has(a.gerbe-lien:hover) .gerbe-lien:not(:hover) .gerbe-bulle {
+    opacity: .55; transform: scale(.9);
+  }
+}
+/* Au doigt : le même effet, plus vif, dès qu'il se pose (js/reseaux.js, `appuye`). */
+a.gerbe-lien, a.reseau-lien {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  user-select: none; -webkit-user-select: none;
+}
+a.gerbe-lien.appuye .gerbe-flotte { animation-play-state: paused; }
+a.gerbe-lien.appuye .gerbe-bulle {
+  --remplir: 60px;
+  color: var(--marque-encre, var(--encre-inverse));
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--marque, var(--encre)) 42%, transparent),
+              inset 0 0 0 var(--remplir) var(--marque, var(--encre));
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.16) rotate(-8deg);
+  transition-duration: .22s;
+}
+.contact-gerbe:has(a.gerbe-lien.appuye) .gerbe-lien:not(.appuye) .gerbe-bulle {
+  opacity: .55; transform: scale(.9);
+}
+a.gerbe-lien:focus-visible { outline: none; }
+a.gerbe-lien:focus-visible .gerbe-bulle { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* Au large : leur colonne, entre les mots et le formulaire. */
+@media (min-width: 1200px) {
+  .contact-corps {
+    grid-template-columns: minmax(0, .85fr) clamp(170px, 15vw, 240px) minmax(0, 1fr);
+    grid-template-rows: auto;
+    column-gap: clamp(16px, 2vw, 32px);
+  }
+  .contact-carte { grid-column: 3; grid-row: 1; }
+  .contact-gerbe { grid-column: 2; grid-row: 1; }
+  .gerbe-lien {
+    --place-x: var(--en-travers); --place-y: var(--le-long);
+    --depart-y: calc((.5 - var(--place-y)) * 60cqh);
+  }
+}
+/* Au téléphone : au-dessus du formulaire, d'où elles montent. */
+@media (max-width: 1000px) {
+  .contact-gerbe { grid-column: 1; grid-row: auto; --bulle: 62px; --gerbe-h: 130px; }
+  .gerbe-lien {
+    --depart-x: 0px;
+    --depart-y: calc((1 - var(--place-y)) * 100cqh + var(--bulle));
+  }
+  .gerbe-lien:nth-child(even) { --bulle: 52px; }
+}
+
+/* ---- Les boutons --------------------------------------------------------------
+   Un seul geste pour tout ce qui se clique, celui du bouton fr / en : au survol,
+   le bouton se remplit d'encre en pastille et ses mots passent à la couleur du
+   fond. Le nom en haut à gauche, les liens du menu, les flèches des métiers,
+   l'adresse et les réseaux du contact, les boutons de verre : tous pareils. Le
+   curseur, lui, les entoure de sa bulle de verre (js/curseur.js, CIBLES).
+
+   Les boutons de verre se remplissent par l'intérieur (une ombre portée vers le
+   dedans, qui s'anime en douceur là où un fond dégradé changerait d'un coup).
+
+   Ce bloc vient après toutes les allures des boutons, pour passer devant elles.
+   --- RÉGLAGES --- .5s et --courbe : la durée et l'allure du remplissage ;
+   --encre et --cyclo-bas : la couleur de la pastille et celle des mots.       */
+.entete-nom, .entete-nav a, .entete-langue, .entete-menu, .pratique-fleche,
+.contact-mail, .contact-reseaux a, .reseau-lien {
+  transition: background-color .5s var(--courbe), color .5s var(--courbe),
+              border-color .5s var(--courbe), box-shadow .5s var(--courbe),
+              opacity .3s ease;
+}
+@media (hover: hover) {
+  .entete-nom:hover,
+  .entete-actions .entete-nav a:hover,
+  .entete-reglages > .entete-langue:hover,
+  header.entete .entete-menu:hover,
+  .pratique-fleche:hover:not(:disabled),
+  .bouton-pilule:hover,
+  .contact-mail:hover,
+  .contact-reseaux a:hover,
+  a.reseau-lien:hover {
+    background-color: var(--encre); border-color: var(--encre); color: var(--encre-inverse);
+  }
+  .entete-reglages > .entete-langue:hover span { opacity: 1; }
+  .contact-reseaux a:hover { text-decoration-color: transparent; }
+  a.reseau-lien:hover { box-shadow: 0 0 0 9px var(--encre); }
+  .ruban-bouton:hover, .jauge-retour.visible:hover, .bouton-pilule.verre:hover {
+    --remplir: 40px; color: var(--encre-inverse);
+  }
+}
+
+/* Au doigt, les icônes de l'accueil se remplissent comme au survol (js/reseaux.js). */
+a.reseau-lien.appuye {
+  background-color: var(--encre); color: var(--encre-inverse);
+  box-shadow: 0 0 0 9px var(--encre);
+  transition-duration: .22s;
+}
+
+/* =============================================================================
+   Petits écrans
+   ============================================================================= */
+/* =============================================================================
+   Format téléphone : la barre de liens devient un panneau
+   ============================================================================= */
+/* En portrait, la salutation monte tout en haut, au centre ; les métiers
+   descendent en bas à gauche. Le boîtier tient le milieu, bien cadré entre
+   les deux. `display: contents` dissout la bande pour que ses deux enfants
+   deviennent des cases de la grille de l'accueil. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .accueil { --voyage: 35svh; }
+  .accueil-vue {
+    padding-top: clamp(96px, 13vh, 150px);
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(14px, 2.4vh, 26px);
+  }
+  .accueil-bande { display: contents; }
+  .accueil-nom {
+    grid-row: 1; justify-self: center; text-align: center;
+    gap: .5em;
+  }
+  .accueil-titre {
+    grid-row: 3; justify-self: start;
+  }
+  /* Le mot de derrière, plus grand, doit tenir dans l'écran : « designer 3d »
+     y prend 8.6 fois la taille du titre. Un mot plus long : baisse le vw. */
+  .accueil-nom strong, .accueil-titre { font-size: clamp(1.6rem, 7.4vw, 3rem); }
+}
+
+@media (max-width: 760px) {
+  .entete-menu { display: inline-flex; }
+  /* Le bouton prend l'allure du ruban (voir « Le ruban du menu ») : trois
+     traits nus sur l'accueil, comme au début, un rond plein ensuite. */
+  .entete-menu {
+    justify-content: center;
+    width: 44px; height: 44px; padding: 0; margin: -12px -6px -12px 0;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--encre) 14%, transparent);
+    background-color: color-mix(in srgb, var(--cyclo-haut) 85%, transparent);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+    -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
+    transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease, color .5s ease;
+  }
+  html[data-fond|="clair"] .entete-menu { background-color: rgba(255, 255, 255, .35); }
+  .entete:not(.hors-accueil) .entete-menu {
+    border-color: transparent; background-color: transparent;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .menu-voile {
+    display: block; position: fixed; inset: 0; z-index: 0;
+    background: var(--cyclo-bas); opacity: 0; visibility: hidden;
+    transition: opacity .45s ease, visibility 0s linear .45s;
+  }
+  body.menu-ouvert .menu-voile {
+    opacity: .55; visibility: visible; transition-delay: 0s;
+  }
+
+  /* Le panneau. Il part de la droite et s'arrête avant le bord gauche : la
+     page reste là, derrière, assombrie — on range le menu, on ne quitte pas
+     le site. */
+  .entete-actions {
+    position: fixed; inset: 0 0 0 auto; z-index: 1;
+    width: min(78vw, 330px);
+    flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: clamp(18px, 3.4vh, 30px);
+    padding: 0 clamp(26px, 7vw, 40px);
+    background: var(--cyclo-haut);
+    --encre: #f7f3ee; --encre-2: #a89f9b; --trait: rgba(247, 243, 238, .16); --encre-inverse: #1a191b;
+    box-shadow: -30px 0 80px rgba(0, 0, 0, .18);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform .55s var(--courbe),
+                visibility 0s linear .55s;
+  }
+  body.menu-ouvert .entete-actions {
+    transform: none; visibility: visible; transition-delay: 0s;
+  }
+
+  .entete-nav { flex-direction: column; align-items: flex-start; gap: clamp(14px, 2.6vh, 24px); }
+
+  /* Le geste du site : les mots remontent de sous la ligne, chacun à son
+     tour. */
+  .entete-nav a, .entete-actions .entete-langue {
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(1.45rem, 6vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: 0; line-height: 1.05;
+    color: var(--encre-2);
+    padding: .15em .55em; margin: -.15em -.55em; border-radius: 999px;
+    transform: translateY(18px); opacity: 0;
+    transition: transform .55s var(--courbe) var(--retard, 0s),
+                opacity .4s ease var(--retard, 0s),
+                color .5s var(--courbe),
+                background-color .5s var(--courbe);
+  }
+  body.menu-ouvert .entete-nav a,
+  body.menu-ouvert .entete-actions .entete-langue {
+    transform: none; opacity: 1;
+  }
+  .entete-nav a:nth-child(1) { --retard: .10s; }
+  .entete-nav a:nth-child(2) { --retard: .16s; }
+  .entete-nav a:nth-child(3) { --retard: .22s; }
+  .entete-nav a:nth-child(4) { --retard: .28s; }
+  .entete-nav a:nth-child(5) { --retard: .34s; }
+  .entete-nav a:nth-child(6) { --retard: .40s; }
+  .entete-actions .entete-langue { --retard: .48s; }
+
+  /* La langue ferme la liste, séparée par un filet. */
+  .entete-actions .entete-reglages {
+    margin-top: clamp(10px, 2vh, 18px); padding-top: clamp(18px, 3vh, 28px);
+    border-top: 1px solid var(--trait); width: 100%;
+    justify-content: flex-start; gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .entete-actions { gap: 16px; }
+  .accueil-titre { }
+}
+
+/* =============================================================================
+   Mouvement réduit : plus rien ne bouge tout seul.
+   ============================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .section-apropos { --apparition: 0px; }   /* pas de découverte : il est là */
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
