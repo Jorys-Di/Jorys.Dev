@@ -11,4 +11,5 @@ Le dossier couleur/ contient les logos en couleurs de la boîte à outils, repri
 Devicon (https://devicon.dev), version 2.16.0, sous licence MIT : voir
 couleur/LICENCE-devicon.txt. Les marques restent la propriété de leurs détenteurs.
 Exception : couleur/obsidian.svg reprend le tracé Simple Icons d'Obsidian, teint du
-violet de la marque, car Devicon n'a pas Obsidian.
+violet de la marque, car Devicon n'a pas Obsidian. De même couleur/claude.svg
+(tracé Simple Icons 14, orange de la marque).

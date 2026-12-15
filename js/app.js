@@ -167,6 +167,23 @@
       reperes.appendChild(groupe);
     });
 
+    // le CV : une pilule de verre, qui télécharge le PDF
+    const cv = bloc.cv || {};
+    if (!vide(cv.fichier)) {
+      const lien = document.createElement('a');
+      lien.className = 'bouton-pilule verre apropos-cv';
+      lien.href = cv.fichier;
+      lien.download = '';
+      const mot = document.createElement('span');
+      mot.textContent = cv.bouton || 'CV';
+      const fleche = document.createElement('span');
+      fleche.className = 'fleche-coin';
+      fleche.setAttribute('aria-hidden', 'true');
+      fleche.textContent = '↓';
+      lien.append(mot, fleche);
+      reperes.after(lien);
+    }
+
     // la photo ; l'ancienne forme, une image par éclairage, reste comprise
     const image = bloc.image || '';
     const source = typeof image === 'string' ? image : (image.sombre || image.clair);
@@ -554,7 +571,8 @@
       const cadre = document.createElement(vide(t.url) ? 'div' : 'a');
       cadre.className = 'travail-cadre';
       if (!vide(t.url)) {
-        cadre.href = t.url; cadre.rel = 'noopener';
+        // le projet s'ouvre dans un nouvel onglet : le portfolio reste là
+        cadre.href = t.url; cadre.target = '_blank'; cadre.rel = 'noopener';
         const barre = document.createElement('div');
         barre.className = 'cadre-barre';
         barre.setAttribute('aria-hidden', 'true');
@@ -609,7 +627,7 @@
       // une pilule de verre, le verre du site
       const lien = document.createElement('a');
       lien.className = 'bouton-pilule verre';
-      lien.href = suite.url; lien.rel = 'noopener';
+      lien.href = suite.url; lien.target = '_blank'; lien.rel = 'noopener';
       const mot = document.createElement('span');
       mot.textContent = vide(suite.bouton) ? 'voir la suite' : suite.bouton;
       const fleche = document.createElement('span');

@@ -67,7 +67,11 @@ window.SITE = {
       { cle: 'basé à', valeur: 'Cotonou, Bénin' },
       { cle: 'je parle', valeur: 'français (natif), anglais (moyen)' },
       { cle: 'depuis', valeur: '2026' }
-    ]
+    ],
+
+    // Le bouton de téléchargement du CV, sous les repères. `fichier` vide : il
+    // disparaît. Pour changer de CV, remplace le PDF en gardant son nom.
+    cv: { fichier: './assets/cv/CV-AGBOTON-Lorys.pdf', bouton: 'Télécharger mon CV' }
   },
 
   /* ---- Le bandeau ------------------------------------------------------
@@ -140,11 +144,11 @@ window.SITE = {
      Seuls `titre` et `visuel` se marquent quand ils manquent ; le reste
      disparaît simplement. Liste vide : une seule pièce marquée tient la place. */
   travaux: [
-    { titre: 'Country Dagbé', annee: '2026', role: 'Conception & code',
-      description: 'La prise de rendez-vous en ligne pour petit commerce',
-      outils: ['Python', 'Django', 'HTMX', 'SQLite'],
-      visuel: './assets/travaux/country-dagbe.jpg',
-      url: 'https://country-dagbe.onrender.com/c/salon-aicha/' }
+    { titre: 'Bénin Découverte', annee: '2025', role: 'Conception & code',
+      description: 'Un site de tourisme pour découvrir le Bénin',
+      outils: ['HTML', 'CSS', 'JavaScript'],
+      visuel: './assets/travaux/benin-decouverte.jpg',
+      url: 'https://jorys-di.github.io/Site_Touristique/' }
   ],
 
   // La dernière pièce du défilement, après les projets : une invitation à voir
@@ -236,6 +240,9 @@ window.SITE = {
       { nom: 'Obsidian', famille: 'logiciel', couleur: '#7C3AED',
         logo: './assets/outils/obsidian.svg', symbole: './assets/outils/couleur/obsidian.svg',
         texte: 'notes, idées et documentation' },
+      { nom: 'Claude', famille: 'assistant IA', couleur: '#D97757',
+        logo: './assets/outils/claude.svg', symbole: './assets/outils/couleur/claude.svg',
+        texte: 'chercher, coder et relire avec l’IA' },
 
       // Sans carte : leurs logos servent aux métiers et aux projets.
       { nom: 'GLSL', couleur: '#5586A4', logo: './assets/outils/opengl.svg',
@@ -283,7 +290,8 @@ window.SITE_EN = {
       { cle: 'based in', valeur: 'Cotonou, Benin' },
       { cle: 'I speak', valeur: 'French (native), English (intermediate)' },
       { cle: 'since' }
-    ]
+    ],
+    cv: { bouton: 'Download my CV (in French)' }
   },
 
   pratique: [
@@ -308,10 +316,8 @@ window.SITE_EN = {
 
   travaux: [
     { role: 'Design & code',
-      description: 'Online booking for small businesses' }
+      description: 'A tourism website to discover Benin' }
   ],
-
-  travauxSuite: { titre: 'see more' },
 
   parcours: [
     { poste: 'Bachelor’s degree in computer systems and software',
@@ -328,7 +334,8 @@ window.SITE_EN = {
       { famille: 'language', texte: 'interaction, and this site’s WebGL' },
       { famille: 'software', texte: 'mockups and prototypes' },
       { famille: 'editor', texte: 'where all the code gets written' },
-      { famille: 'software', texte: 'notes, ideas and documentation' }
+      { famille: 'software', texte: 'notes, ideas and documentation' },
+      { famille: 'AI assistant', texte: 'researching, coding and reviewing with AI' }
     ]
   },
 

@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+._*
+
+# éditeurs
+.vscode/
+.idea/
+*.swp
+
+# réglages locaux de Claude Code
+.claude/
+
+# notes personnelles sur les comptes GitHub : elles restent sur ta machine
+DEPOT.md

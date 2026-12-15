@@ -880,7 +880,10 @@ body.menu-ouvert .menu-traits i:nth-child(3) { transform: translateY(-6.25px) ro
 }
 .apropos-reperes dt { color: var(--encre-2); padding-bottom: 6px; }
 .apropos-reperes dd { margin: 0; }
+/* le bouton du CV, sous les repères */
+.apropos-cv { align-self: flex-start; margin-top: clamp(22px, 3.6vh, 36px); }
 .apropos-note { margin-top: 22px; }
+.apropos-note:empty { display: none; }
 
 @media (max-width: 860px) {
   .apropos-corps { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -1632,7 +1635,9 @@ body.menu-ouvert .menu-traits i:nth-child(3) { transform: translateY(-6.25px) ro
 .section-outils { padding-top: 0; }
 .vitrine {
   position: relative;
-  height: calc((var(--entree, .55) + var(--n, 8) * var(--pas, .34) + .6) * 100svh);
+  /* 1.45 : la traîne après la dernière carte, assez longue pour qu'elle sorte
+     tout entière par le haut avant que le contact n'arrive */
+  height: calc((var(--entree, .55) + var(--n, 8) * var(--pas, .34) + 1.45) * 100svh);
 }
 .vitrine-titre-cadre {
   position: sticky; top: 0; height: 100svh;
